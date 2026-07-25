@@ -1,18 +1,18 @@
 import React from 'react';
 import { db } from '@/lib/db';
-import { HeroCinematic } from '@/components/storefront/hero-cinematic';
-import { TrustMarquee } from '@/components/storefront/trust-marquee';
-import { BenefitsBar } from '@/components/storefront/benefits-bar';
-import { CategoryShowcase } from '@/components/storefront/category-showcase';
-import { BestsellerShowcase } from '@/components/storefront/bestseller-showcase';
-import { DealsStrip } from '@/components/storefront/deals-strip';
-import { CategoryProductRow } from '@/components/storefront/category-product-row';
-import { TestimonialsSection } from '@/components/storefront/testimonials-section';
-import { CtaBanner } from '@/components/storefront/cta-banner';
-import { TrustBanner } from '@/components/storefront/trust-banner';
-import { MobileStickyBar } from '@/components/storefront/mobile-sticky-bar';
 
-// Force dynamic rendering — always fetch fresh data from DB (never cache stale homepage)
+// ─── New world-class homepage components ──────────────────────────────────────
+import { AnnouncementBar } from '@/components/storefront/announcement-bar';
+import { HomeHero } from '@/components/storefront/home-hero';
+import { HomeBenefits } from '@/components/storefront/home-benefits';
+import { HomeCategories } from '@/components/storefront/home-categories';
+import { HomeBestsellers } from '@/components/storefront/home-bestsellers';
+import { HomeCategoryRow } from '@/components/storefront/home-category-row';
+import { HomeTrust } from '@/components/storefront/home-trust';
+import { HomeWhatsappCta } from '@/components/storefront/home-whatsapp-cta';
+import { HomeTestimonials } from '@/components/storefront/home-testimonials';
+
+// Force dynamic rendering — always fetch fresh data from DB
 export const dynamic = 'force-dynamic';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -84,84 +84,39 @@ function buildTree(categories: { id: string; name: string; slug: string; parentI
 export default async function HomePage() {
   let categories: HomepageCategory[] = [];
   let bestsellers: HomepageCategory['products'] = [];
-  let totalProducts = 0;
   let fetchError = false;
-  let errorMessage = '';
 
   try {
-    // STEP 1: Fetch all categories + product counts + total — each query individually resilient
     const allCategories = await db.category
-      .findMany({
-        select: { id: true, name: true, slug: true, parentId: true },
-        orderBy: { name: 'asc' },
-      })
-      .catch((e) => {
-        console.error('[Homepage] category.findMany failed:', e.message);
-        return [] as { id: string; name: string; slug: string; parentId: string | null }[];
-      });
+      .findMany({ select: { id: true, name: true, slug: true, parentId: true }, orderBy: { name: 'asc' } })
+      .catch(() => [] as { id: string; name: string; slug: string; parentId: string | null }[]);
 
     const productCountByCategory = await db.product
-      .groupBy({
-        by: ['categoryId'],
-        _count: { id: true },
-      })
-      .catch((e) => {
-        console.error('[Homepage] product.groupBy failed:', e.message);
-        return [] as { categoryId: string; _count: { id: number } }[];
-      });
+      .groupBy({ by: ['categoryId'], _count: { id: true } })
+      .catch(() => [] as { categoryId: string; _count: { id: number } }[]);
 
-    const total = await db.product
-      .count()
-      .catch((e) => {
-        console.error('[Homepage] product.count failed:', e.message);
-        return 0;
-      });
-
-    totalProducts = total;
-
-    if (allCategories.length === 0) {
-      fetchError = true;
-      errorMessage = 'No categories found in database. Check DATABASE_URL in .env';
-      console.error('[Homepage]', errorMessage);
-    }
-
-    // Build product count map
     const productCountMap = new Map<string, number>();
     for (const row of productCountByCategory) {
       productCountMap.set(row.categoryId, row._count.id);
     }
 
-    // STEP 2: Build category tree in-memory
     const rootCategories = buildTree(allCategories);
 
-    // STEP 3: Rank root categories by total subtree product count
     const rootWithCounts = rootCategories
-      .map((root) => ({
-        root,
-        totalProducts: countSubtreeProducts(root, productCountMap),
-      }))
+      .map((root) => ({ root, totalProducts: countSubtreeProducts(root, productCountMap) }))
       .filter((r) => r.totalProducts > 0)
       .sort((a, b) => b.totalProducts - a.totalProducts);
 
-    // STEP 4: Fetch bestsellers (highest stock = bestsellers heuristic) in parallel
     const bestsellerPromise = db.product.findMany({
       where: { stock: { gt: 0 } },
-      take: 12,
+      take: 8,
       orderBy: [{ stock: 'desc' }, { createdAt: 'desc' }],
-      include: {
-        images: { take: 1, orderBy: { order: 'asc' } },
-        author: true,
-        category: true,
-      },
-    }).catch((e) => {
-      console.error('[Homepage] bestsellers fetch failed:', e.message);
-      return [];
-    });
+      include: { images: { take: 1, orderBy: { order: 'asc' } }, author: true, category: true },
+    }).catch(() => []);
 
     const topCategories = rootWithCounts.slice(0, 5);
 
     if (topCategories.length > 0) {
-      // STEP 5: Fetch up to 8 products per top category (parallel, each individually resilient)
       const categoryProducts = await Promise.all(
         topCategories.map(async ({ root, totalProducts: count }) => {
           try {
@@ -170,11 +125,7 @@ export default async function HomePage() {
               where: { categoryId: { in: allIds } },
               take: 8,
               orderBy: [{ stock: 'desc' }, { createdAt: 'desc' }],
-              include: {
-                images: { take: 1, orderBy: { order: 'asc' } },
-                author: true,
-                category: true,
-              },
+              include: { images: { take: 1, orderBy: { order: 'asc' } }, author: true, category: true },
             });
             return {
               title: root.name,
@@ -187,31 +138,19 @@ export default async function HomePage() {
                 price: p.price,
                 stock: p.stock,
                 language: p.language as string,
-                images: p.images.map((img) => ({
-                  id: img.id,
-                  url: img.url,
-                  altText: img.altText,
-                })),
+                images: p.images.map((img) => ({ id: img.id, url: img.url, altText: img.altText })),
                 category: { id: p.category.id, name: p.category.name },
                 author: p.author ? { id: p.author.id, name: p.author.name } : null,
               })),
             } satisfies HomepageCategory;
-          } catch (e) {
-            console.error(`[Homepage] Failed to fetch products for ${root.name}:`, e instanceof Error ? e.message : e);
-            return {
-              title: root.name,
-              subtitle: '',
-              categorySlug: root.slug,
-              products: [],
-            } satisfies HomepageCategory;
+          } catch {
+            return { title: root.name, subtitle: '', categorySlug: root.slug, products: [] } satisfies HomepageCategory;
           }
         })
       );
-
       categories = categoryProducts;
     }
 
-    // Await bestsellers
     const bestsellerData = await bestsellerPromise;
     bestsellers = bestsellerData.map((p) => ({
       id: p.id,
@@ -220,75 +159,21 @@ export default async function HomePage() {
       price: p.price,
       stock: p.stock,
       language: p.language as string,
-      images: p.images.map((img) => ({
-        id: img.id,
-        url: img.url,
-        altText: img.altText,
-      })),
+      images: p.images.map((img) => ({ id: img.id, url: img.url, altText: img.altText })),
       category: { id: p.category.id, name: p.category.name },
       author: p.author ? { id: p.author.id, name: p.author.name } : null,
     }));
   } catch (error) {
     console.error('[Homepage] Unexpected error:', error instanceof Error ? error.message : error);
     fetchError = true;
-    errorMessage = error instanceof Error ? error.message : 'Unknown error';
   }
 
   // ── JSON-LD Structured Data ──
-
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What is Bab-ul-Fatah?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: "Bab-ul-Fatah is Pakistan's largest online Islamic bookstore offering authentic books on Quran, Hadith, Tafseer, Seerah, Fiqh, and more in Urdu, Arabic, and English.",
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Do you offer Cash on Delivery?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes! We offer Cash on Delivery (COD) across all major cities in Pakistan including Lahore, Karachi, Islamabad, Rawalpindi, Peshawar, and Multan.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'What categories of Islamic books do you have?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: "We have a wide range including Quran with translations, Hadith collections (Sahih Bukhari, Muslim, etc.), Tafseer, Seerah, Fiqh, Aqeedah, Children's Islamic books, Prayer guides, Hajj & Umrah, and Islamic products.",
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Do you ship internationally?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes, we ship worldwide! International orders can be placed via WhatsApp at +92 326 5903300. Shipping charges vary by destination.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How can I track my order?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'You can track your order by contacting us via WhatsApp at +92 326 5903300. Our team will provide you with real-time updates on your order status.',
-        },
-      },
-    ],
-  };
-
   const localBusinessJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'Bab-ul-Fatah',
-    description:
-      "Pakistan's Largest Online Islamic Store — Authentic Islamic books, literature, and resources.",
+    description: "Pakistan's Largest Online Islamic Store — Authentic Islamic books, literature, and resources.",
     url: 'https://www.babulfatah.com',
     telephone: '+923265903300',
     address: {
@@ -302,128 +187,59 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── JSON-LD Injection ── */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
       />
 
-      {/* ═══════════════════════════════════════════════════════════
-          1. HERO CINEMATIC — Optimized for LCP with Suspense
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[100svh] w-full bg-[#F8F9FA] animate-pulse" />}>
-        <HeroCinematic />
-      </React.Suspense>
+      {/* ── 1. ANNOUNCEMENT BAR ── */}
+      <AnnouncementBar />
 
-      {/* ═══════════════════════════════════════════════════════════
-          2. TRUST MARQUEE — Seamless Framer Motion Infinite Scroll
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[60px] w-full bg-white" />}>
-        <TrustMarquee />
-      </React.Suspense>
+      {/* ── 2. HERO ── */}
+      <HomeHero />
 
-      {/* ═══════════════════════════════════════════════════════════
-          3. CATEGORY SHOWCASE — Bento Grid
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[500px] w-full bg-white animate-pulse" />}>
-        <CategoryShowcase />
-      </React.Suspense>
+      {/* ── 3. BENEFITS STRIP ── */}
+      <HomeBenefits />
 
-      {/* ═══════════════════════════════════════════════════════════
-          4. BESTSELLERS SHOWCASE — Embla Carousel
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[500px] w-full bg-[#FAFAFA] animate-pulse" />}>
-        {bestsellers.length > 0 && <BestsellerShowcase products={bestsellers} />}
-      </React.Suspense>
+      {/* ── 4. CATEGORY GRID ── */}
+      <HomeCategories />
 
-      {/* ═══════════════════════════════════════════════════════════
-          5. BENEFITS BAR
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[100px] w-full bg-white" />}>
-        <BenefitsBar />
-      </React.Suspense>
+      {/* ── 5. BESTSELLERS (2-col mobile grid) ── */}
+      {bestsellers.length > 0 && <HomeBestsellers products={bestsellers} />}
 
-      {/* ═══════════════════════════════════════════════════════════
-          6. DEALS STRIP 
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={null}>
-        {bestsellers.length > 0 && <DealsStrip products={bestsellers.slice(0, 10)} />}
-      </React.Suspense>
+      {/* ── 6. TRUST SECTION ── */}
+      <HomeTrust />
 
-      {/* ═══════════════════════════════════════════════════════════
-          7. CATEGORY PRODUCT ROWS
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[400px] w-full bg-white" />}>
-        {categories.length > 0 ? (
-          <div>
-            {categories.map(
-              (cat) =>
-                cat.products.length > 0 && (
-                  <CategoryProductRow
-                    key={cat.categorySlug}
-                    title={cat.title}
-                    subtitle={cat.subtitle}
-                    categorySlug={cat.categorySlug}
-                    products={cat.products}
-                  />
-                )
-            )}
+      {/* ── 7. CATEGORY PRODUCT ROWS ── */}
+      {categories
+        .filter((cat) => cat.products.length > 0)
+        .map((cat) => (
+          <HomeCategoryRow
+            key={cat.categorySlug}
+            title={cat.title}
+            subtitle={cat.subtitle}
+            categorySlug={cat.categorySlug}
+            products={cat.products}
+          />
+        ))}
+
+      {/* ── 8. WHATSAPP CTA ── */}
+      <HomeWhatsappCta />
+
+      {/* ── 9. TESTIMONIALS ── */}
+      <HomeTestimonials />
+
+      {/* ── Empty state ── */}
+      {fetchError && categories.length === 0 && (
+        <section className="py-20 text-center bg-white">
+          <div className="container mx-auto px-4">
+            <h2 className="text-2xl font-serif font-bold text-neutral-900 mb-4">Welcome to BabulFatah</h2>
+            <p className="text-neutral-500 max-w-md mx-auto">
+              Unable to connect to the store database. Please try again in a moment.
+            </p>
           </div>
-        ) : (
-          <section className="py-32 text-center bg-white">
-            <div className="container mx-auto px-4">
-              <h2 className="text-3xl font-serif font-bold text-neutral-900 mb-4">
-                Welcome to BabulFatah
-              </h2>
-              <div className="border-b-2 border-neutral-200 w-24 mx-auto mb-6" />
-              <p className="text-neutral-500 max-w-md mx-auto text-lg">
-                {fetchError
-                  ? 'Unable to connect to the store database. Please try again in a moment.'
-                  : totalProducts > 0
-                    ? `Loading ${totalProducts.toLocaleString()} products — please refresh the page.`
-                    : 'Our collection is being prepared. Please check back shortly!'}
-              </p>
-              {errorMessage && process.env.NODE_ENV === 'development' && (
-                <p className="text-xs text-red-400 mt-6 font-mono break-all max-w-lg mx-auto bg-red-50 p-4 rounded-lg">
-                  Debug: {errorMessage}
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-      </React.Suspense>
-
-      {/* ═══════════════════════════════════════════════════════════
-          8. TESTIMONIALS
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={null}>
-        <TestimonialsSection />
-      </React.Suspense>
-
-      {/* ═══════════════════════════════════════════════════════════
-          9. CTA BANNER
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={null}>
-        <CtaBanner />
-      </React.Suspense>
-
-      {/* ═══════════════════════════════════════════════════════════
-          10. TRUST BANNER
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={null}>
-        <TrustBanner />
-      </React.Suspense>
-
-      {/* ═══════════════════════════════════════════════════════════
-          11. MOBILE STICKY BAR
-         ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={null}>
-        <MobileStickyBar />
-      </React.Suspense>
+        </section>
+      )}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Coupon } from '@prisma/client';
 import { db } from '@/lib/db';
 
 interface CheckoutItem {
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
 
     // ── Validate & apply coupon if provided ────────────────────
     let couponDiscount = 0;
-    let validatedCoupon = null;
+    let validatedCoupon: Coupon | null = null;
 
     if (couponCode?.trim()) {
       const normalizedCode = couponCode.trim().toUpperCase();

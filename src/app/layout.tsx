@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -8,6 +8,14 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
+});
+
+// -- Playfair Display: Elegant serif for headings --
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "600", "700", "800"],
 });
 
 // -- Geist Mono: Code/monospace fallback --
@@ -94,7 +102,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${geistMono.variable} font-sans antialiased bg-white text-neutral-900 min-h-screen relative`}
+        className={`${inter.variable} ${geistMono.variable} ${playfair.variable} font-sans antialiased bg-white text-neutral-900 min-h-screen relative`}
       >
         {children}
         <Toaster />

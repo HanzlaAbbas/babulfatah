@@ -1,6 +1,6 @@
 import { google } from '@ai-sdk/google';
 import { createGroq } from '@ai-sdk/groq';
-import { generateText, tool } from 'ai';
+import { generateText, tool, stepCountIs } from 'ai';
 import { z } from 'zod';
 
 export const runtime = 'edge';
@@ -161,7 +161,7 @@ If many results, show top 5 and mention more are on the website.
 
 const searchProductsTool = tool({
   description: `Search the Bab-ul-Fatah catalog (1,900+ products). Use for ANY product/book question. Returns real titles, authors, prices in Rs., and LIVE stock status.`,
-  parameters: z.object({
+  inputSchema: z.object({
     query: z.string().optional().describe('Search terms — book title, topic, product name, or author'),
     category: z.string().optional().describe('Category: Quran, Hadith, Tafseer, Seerah & Biography, Fiqh & Worship, Children\'s Books, Duas & Adhkar, Faith & Aqeedah, Islamic Decor, etc.'),
     author: z.string().optional().describe('Author name'),
@@ -185,11 +185,11 @@ const searchProductsTool = tool({
 
 const checkAvailabilityTool = tool({
   description: `Check if a specific book or product is in stock. Use when customer asks "Is X available?", "Do you have X?", "Is X in stock?".`,
-  parameters: z.object({
+  inputSchema: z.object({
     title: z.string().describe('Product/book title to check'),
   }),
-  execute: async (params) => {
-    const results = searchCatalog({ query: params.title, limit: 5 });
+  execute: async ({ title }) => {
+    const results = searchCatalog({ query: title, limit: 5 });
     return results.map(item => ({
       title: item.t,
       price: item.p,
@@ -205,19 +205,22 @@ const checkAvailabilityTool = tool({
 
 const categoryOverviewTool = tool({
   description: `Get an overview of a product category — how many items, how many in stock, price range, and top products. Use for "What do you have in X?" or "Show me your X collection".`,
-  parameters: z.object({
+  inputSchema: z.object({
     categoryName: z.string().describe('Category name: Quran, Hadith, Tafseer, Seerah & Biography, Fiqh & Worship, Children\'s Books, Duas & Adhkar, etc.'),
     inStockOnly: z.boolean().optional().describe('Focus on in-stock items'),
   }),
-  execute: async (params) => {
-    const stats = getCategoryStats(params.categoryName);
+  execute: async ({ categoryName, inStockOnly }) => {
+    const stats = getCategoryStats(categoryName);
+    const topProducts = inStockOnly
+      ? stats.topProducts.filter((item) => item.s === 1)
+      : stats.topProducts;
     return {
       total: stats.total,
       inStock: stats.inStock,
       minPrice: stats.minPrice,
       maxPrice: stats.maxPrice,
       avgPrice: stats.avgPrice,
-      products: stats.topProducts.map(item => ({
+      products: topProducts.map(item => ({
         title: item.t,
         price: item.p,
         stock: item.s,
@@ -368,14 +371,14 @@ export async function POST(req: Request) {
         model: groq('llama-3.3-70b-versatile'),
         system: SYSTEM_PROMPT,
         messages,
-        maxTokens: 1200,
+        maxOutputTokens: 1200,
         temperature: 0.7,
         tools: {
           searchProducts: searchProductsTool,
           checkAvailability: checkAvailabilityTool,
           getCategoryOverview: categoryOverviewTool,
         },
-        maxSteps: 3,
+        stopWhen: stepCountIs(3),
       });
 
       const extractedProducts = extractProducts(toolResults);
@@ -392,14 +395,14 @@ export async function POST(req: Request) {
         model: google('gemini-2.0-flash'),
         system: SYSTEM_PROMPT,
         messages,
-        maxTokens: 1200,
+        maxOutputTokens: 1200,
         temperature: 0.65,
         tools: {
           searchProducts: searchProductsTool,
           checkAvailability: checkAvailabilityTool,
           getCategoryOverview: categoryOverviewTool,
         },
-        maxSteps: 3,
+        stopWhen: stepCountIs(3),
       });
 
       const extractedProducts = extractProducts(toolResults);

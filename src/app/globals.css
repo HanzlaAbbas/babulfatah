@@ -66,7 +66,7 @@
   --color-surface: #F8F6F3;
   --color-surface-alt: #F0EDE8;
   --color-crimson: #DC2626;
-  --font-serif: "Noto Naskh Arabic", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
 :root {
@@ -544,3 +544,7 @@ html.js-ready [data-animate="scale"]:not(.is-visible) {
 
 /* Safe area padding for mobile sticky bars */
 .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+/* Hide scrollbar but keep scroll functionality (used in horizontal scrolling rows) */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }

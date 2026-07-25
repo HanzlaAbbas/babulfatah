@@ -18,9 +18,11 @@ interface ProductCardProps {
     category: { id: string; name: string };
     author?: { id: string; name: string } | null;
   };
+  variant?: 'default' | 'dark';
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, variant = 'default' }: ProductCardProps) {
+  const isDark = variant === 'dark';
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const addItem = useCart((s) => s.addItem);
@@ -52,7 +54,13 @@ export function ProductCard({ product }: ProductCardProps) {
     <div className="group relative flex flex-col h-full w-full">
       {/* Image Container - Borderless, floating book aesthetic */}
       <Link href={`/shop/${product.slug}`} className="relative aspect-[3/4] w-full mb-6 block overflow-visible">
-        <div className="absolute inset-0 bg-neutral-100 rounded-2xl transition-colors duration-500 group-hover:bg-neutral-200" />
+        <div
+          className={`absolute inset-0 rounded-2xl transition-colors duration-500 ${
+            isDark
+              ? 'bg-white/10 group-hover:bg-white/15'
+              : 'bg-neutral-100 group-hover:bg-neutral-200'
+          }`}
+        />
         
         {/* Realistic Book Shadow */}
         <div className="absolute bottom-[-10%] left-[5%] right-[5%] h-[20%] bg-black/10 blur-2xl rounded-[100%] transition-opacity duration-500 opacity-60 group-hover:opacity-100" />
@@ -79,21 +87,39 @@ export function ProductCard({ product }: ProductCardProps) {
 
       {/* Typography & Actions */}
       <div className="flex flex-col flex-grow px-2">
-        <span className="text-[10px] text-neutral-500 uppercase tracking-widest font-semibold mb-2">
+        <span
+          className={`text-[10px] uppercase tracking-widest font-semibold mb-2 ${
+            isDark ? 'text-white/50' : 'text-neutral-500'
+          }`}
+        >
           {product.category.name}
         </span>
         
         <Link href={`/shop/${product.slug}`} className="flex-grow">
-          <h3 className="font-serif text-lg text-neutral-900 leading-snug mb-1 line-clamp-2 transition-colors duration-500 group-hover:text-[#D4AF37]">
+          <h3
+            className={`font-serif text-lg leading-snug mb-1 line-clamp-2 transition-colors duration-500 group-hover:text-[#D4AF37] ${
+              isDark ? 'text-white' : 'text-neutral-900'
+            }`}
+          >
             {product.title}
           </h3>
           {product.author && (
-            <p className="text-sm text-neutral-500 line-clamp-1 mb-4">{product.author.name}</p>
+            <p
+              className={`text-sm line-clamp-1 mb-4 ${
+                isDark ? 'text-white/50' : 'text-neutral-500'
+              }`}
+            >
+              {product.author.name}
+            </p>
           )}
         </Link>
         
         <div className="mt-4 flex items-end justify-between">
-          <span className="text-xl font-medium text-neutral-900 tracking-tight">
+          <span
+            className={`text-xl font-medium tracking-tight ${
+              isDark ? 'text-white' : 'text-neutral-900'
+            }`}
+          >
             Rs. {product.price.toLocaleString('en-PK')}
           </span>
           
@@ -101,11 +127,15 @@ export function ProductCard({ product }: ProductCardProps) {
             onClick={handleAddToCart}
             disabled={!inStock || isAdding || isAdded}
             className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 ease-out border ${
-              isAdded 
-                ? 'bg-[#1D333B] border-[#1D333B] text-white' 
+              isAdded
+                ? 'bg-golden border-golden text-brand'
                 : isAdding
-                ? 'bg-neutral-100 border-neutral-200 text-neutral-400'
-                : 'bg-white border-neutral-200 text-neutral-900 hover:bg-[#1D333B] hover:text-white hover:border-[#1D333B]'
+                  ? isDark
+                    ? 'bg-white/10 border-white/20 text-white/40'
+                    : 'bg-neutral-100 border-neutral-200 text-neutral-400'
+                  : isDark
+                    ? 'bg-white/10 border-white/20 text-white hover:bg-golden hover:text-brand hover:border-golden'
+                    : 'bg-white border-neutral-200 text-neutral-900 hover:bg-[#1D333B] hover:text-white hover:border-[#1D333B]'
             } ${!inStock && 'opacity-50 cursor-not-allowed hover:bg-white hover:text-neutral-900 hover:border-neutral-200'}`}
             aria-label="Add to Cart"
           >
