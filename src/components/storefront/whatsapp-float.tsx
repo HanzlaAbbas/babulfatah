@@ -19,17 +19,11 @@ export function WhatsAppFloat() {
 
   if (!mounted) return null;
 
-  // Bottom offset: mobile nav is ~60px + safe area. Position buttons 16px above it.
-  const bottomOffset = 'calc(72px + env(safe-area-inset-bottom))';
-
+  // Use Tailwind responsive classes via className to handle mobile/desktop positioning
+  // Mobile: 76px + safe-area. Desktop: 24px (bottom-6)
   return createPortal(
     <div
-      style={{
-        position: 'fixed',
-        bottom: bottomOffset,
-        left: '16px',
-        zIndex: 99999,
-      }}
+      className="fixed z-[99999] left-4 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:left-6 lg:bottom-6"
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >

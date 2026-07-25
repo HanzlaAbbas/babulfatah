@@ -38,7 +38,7 @@ export function HeroCinematic() {
   const slide = slides[current];
 
   return (
-    <section className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-[#F8F9FA]">
+    <section className="relative w-full h-[calc(100svh-70px)] md:h-[100svh] overflow-hidden flex items-center justify-center bg-[#F8F9FA]">
       {/* ── Background Engine ── */}
       <AnimatePresence initial={false}>
         <motion.div
@@ -80,11 +80,11 @@ export function HeroCinematic() {
             className="max-w-5xl mx-auto flex flex-col items-center"
           >
             {/* Clean Typography */}
-            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[8rem] font-serif text-[#111827] leading-[1.05] tracking-tight mb-8">
+            <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[8rem] font-serif text-[#111827] leading-[1.05] tracking-tight mb-6 md:mb-8 px-4">
               {slide.title}
             </h1>
             
-            <p className="text-xl md:text-2xl lg:text-3xl text-neutral-600 font-light tracking-wide mb-14 max-w-3xl">
+            <p className="text-lg md:text-2xl lg:text-3xl text-neutral-600 font-light tracking-wide mb-10 md:mb-14 max-w-3xl px-4">
               {slide.subtitle}
             </p>
 

@@ -459,7 +459,7 @@ export function AIAssistant() {
     <>
       {/* ═══ Floating Button ═══ */}
       {!isOpen && (
-        <div className="fixed z-[99999] right-4 bottom-[84px] lg:right-6 lg:bottom-6">
+        <div className="fixed z-[99999] right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6">
           <div
             style={{
               position: 'absolute',
