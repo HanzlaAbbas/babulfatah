@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Home, Search, User, ShoppingCart, Heart } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/store/use-cart';
 
@@ -115,36 +116,38 @@ export function MobileBottomNav() {
 
           if (tab.href) {
             return (
-              <Link
-                key={tab.label}
-                href={tab.href}
-                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1.5 transition-colors duration-200 min-h-[44px] min-w-[44px] ${
-                  active
-                    ? 'text-[#C9A84C]'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-                aria-current={active ? 'page' : undefined}
-              >
-                {content}
-              </Link>
+              <motion.div key={tab.label} whileTap={{ scale: 0.85 }} className="flex">
+                <Link
+                  href={tab.href}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1.5 transition-colors duration-200 min-h-[44px] min-w-[44px] w-full ${
+                    active
+                      ? 'text-[#C9A84C]'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {content}
+                </Link>
+              </motion.div>
             );
           }
 
           return (
-            <Button
-              key={tab.label}
-              variant="ghost"
-              size="sm"
-              onClick={tab.action}
-              className={`relative h-auto flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1.5 transition-colors duration-200 min-h-[44px] min-w-[44px] ${
-                active
-                  ? 'text-[#C9A84C] hover:bg-transparent hover:text-[#C9A84C]'
-                  : 'text-muted-foreground hover:bg-transparent hover:text-foreground'
-              }`}
-              aria-label={tab.label}
-            >
-              {content}
-            </Button>
+            <motion.div key={tab.label} whileTap={{ scale: 0.85 }} className="flex">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={tab.action}
+                className={`relative h-auto flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1.5 transition-colors duration-200 min-h-[44px] min-w-[44px] w-full ${
+                  active
+                    ? 'text-[#C9A84C] hover:bg-transparent hover:text-[#C9A84C]'
+                    : 'text-muted-foreground hover:bg-transparent hover:text-foreground'
+                }`}
+                aria-label={tab.label}
+              >
+                {content}
+              </Button>
+            </motion.div>
           );
         })}
       </div>

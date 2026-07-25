@@ -14,6 +14,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
 import {
   Sheet,
   SheetContent,
@@ -127,10 +128,12 @@ export function Navbar() {
           <div className="flex items-center lg:hidden shrink-0">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9">
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Open menu</span>
-                </Button>
+                <motion.div whileTap={{ scale: 0.9 }}>
+                  <Button variant="ghost" size="icon" className="h-9 w-9">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Open menu</span>
+                  </Button>
+                </motion.div>
               </SheetTrigger>
 
               <SheetContent side="left" className="w-80 p-0">
@@ -275,38 +278,42 @@ export function Navbar() {
               <span className="sr-only">Wishlist</span>
             </Link>
             {/* Mobile search trigger */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 text-muted-foreground"
-              onClick={() => {
-                // Open mobile search by dispatching Ctrl+K event
-                const event = new KeyboardEvent('keydown', {
-                  key: 'k',
-                  metaKey: false,
-                  ctrlKey: true,
-                  bubbles: true,
-                });
-                document.dispatchEvent(event);
-              }}
-            >
-              <Search className="h-[18px] w-[18px]" />
-              <span className="sr-only">Search</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative h-9 w-9 text-muted-foreground hover:text-brand"
-              onClick={() => openCart()}
-            >
-              <ShoppingCart className="h-[18px] w-[18px]" />
-              {totalItems() > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 h-[18px] min-w-[18px] rounded-full bg-golden text-[10px] font-bold text-golden-foreground flex items-center justify-center px-1">
-                  {totalItems()}
-                </span>
-              )}
-              <span className="sr-only">Shopping cart</span>
-            </Button>
+            <motion.div whileTap={{ scale: 0.9 }}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 text-muted-foreground"
+                onClick={() => {
+                  // Open mobile search by dispatching Ctrl+K event
+                  const event = new KeyboardEvent('keydown', {
+                    key: 'k',
+                    metaKey: false,
+                    ctrlKey: true,
+                    bubbles: true,
+                  });
+                  document.dispatchEvent(event);
+                }}
+              >
+                <Search className="h-[18px] w-[18px]" />
+                <span className="sr-only">Search</span>
+              </Button>
+            </motion.div>
+            <motion.div whileTap={{ scale: 0.9 }}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative h-9 w-9 text-muted-foreground hover:text-brand"
+                onClick={() => openCart()}
+              >
+                <ShoppingCart className="h-[18px] w-[18px]" />
+                {totalItems() > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 h-[18px] min-w-[18px] rounded-full bg-golden text-[10px] font-bold text-golden-foreground flex items-center justify-center px-1">
+                    {totalItems()}
+                  </span>
+                )}
+                <span className="sr-only">Shopping cart</span>
+              </Button>
+            </motion.div>
           </div>
         </div>
 

@@ -125,7 +125,7 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="overflow-hidden" 
+          className="overflow-hidden touch-pan-y" 
           ref={emblaRef}
         >
           <div className="flex gap-8 py-4 px-1" style={{ marginLeft: '-1rem' }}>

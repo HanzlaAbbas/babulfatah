@@ -12,7 +12,17 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "db:seed": "npx ts-node prisma/seed.ts"
+    "db:seed": "npx ts-node prisma/seed.ts",
+    "scrape": "node scripts/scrape-all-sources.mjs",
+    "scrape:darussalam": "node scripts/scrape-all-sources.mjs --darussalam",
+    "scrape:goodword": "node scripts/scrape-all-sources.mjs --goodword",
+    "scrape:iiph": "node scripts/scrape-all-sources.mjs --iiph",
+    "import": "node --env-file=.env scripts/import-catalog.mjs",
+    "import:darussalam": "node --env-file=.env scripts/import-catalog.mjs --darussalam",
+    "import:goodword": "node --env-file=.env scripts/import-catalog.mjs --goodword",
+    "import:iiph": "node --env-file=.env scripts/import-catalog.mjs --iiph",
+    "sync:stock": "node --env-file=.env scripts/sync-stock.mjs"
+
   },
   "prisma": {
     "seed": "npx ts-node prisma/seed.ts"

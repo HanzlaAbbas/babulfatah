@@ -177,6 +177,7 @@
     @apply bg-background text-foreground antialiased;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
   /* Smooth scrolling */
   html {
@@ -258,6 +259,11 @@
   }
   .snap-start {
     scroll-snap-align: start;
+  }
+
+  /* Mobile Touch Utilities */
+  .touch-pan-y {
+    touch-action: pan-y pinch-zoom;
   }
 }
 
