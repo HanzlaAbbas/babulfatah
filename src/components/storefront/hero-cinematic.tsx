@@ -38,7 +38,7 @@ export function HeroCinematic() {
   const slide = slides[current];
 
   return (
-    <section className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-[#0A1114]">
+    <section className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-[#F8F9FA]">
       {/* ── Background Engine ── */}
       <AnimatePresence initial={false}>
         <motion.div
@@ -63,9 +63,8 @@ export function HeroCinematic() {
               target.src = slide.fallbackImage;
             }}
           />
-          {/* Subtle gradient vignette to ensure text contrast without muddying the image */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1114] via-transparent to-[#0A1114]/50 z-10" />
-          <div className="absolute inset-0 bg-black/30 z-10 backdrop-blur-[1px]" />
+          {/* Light overlay for clean look instead of dark vignette */}
+          <div className="absolute inset-0 bg-white/70 z-10 backdrop-blur-[2px]" />
         </motion.div>
       </AnimatePresence>
 
@@ -80,18 +79,18 @@ export function HeroCinematic() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-5xl mx-auto flex flex-col items-center"
           >
-            {/* Supreme Minimalism Typography */}
-            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[8rem] font-serif text-white leading-[1.05] tracking-tight mb-8 drop-shadow-2xl mix-blend-plus-lighter">
+            {/* Clean Typography */}
+            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[8rem] font-serif text-[#111827] leading-[1.05] tracking-tight mb-8">
               {slide.title}
             </h1>
             
-            <p className="text-xl md:text-2xl lg:text-3xl text-neutral-200/90 font-light tracking-wide mb-14 drop-shadow-lg max-w-3xl">
+            <p className="text-xl md:text-2xl lg:text-3xl text-neutral-600 font-light tracking-wide mb-14 max-w-3xl">
               {slide.subtitle}
             </p>
 
             <Link 
               href={slide.cta.href} 
-              className="group relative inline-flex items-center justify-center px-12 py-5 text-sm uppercase tracking-[0.2em] font-medium text-white bg-white/10 backdrop-blur-md rounded-full overflow-hidden transition-all duration-500 hover:bg-white/20 border border-white/20 hover:border-white/40"
+              className="group relative inline-flex items-center justify-center px-12 py-5 text-sm uppercase tracking-[0.2em] font-bold text-white bg-[#1D333B] rounded-full overflow-hidden transition-all duration-500 hover:bg-[#15262C] shadow-lg hover:shadow-xl"
             >
               <span className="relative z-10 flex items-center gap-4">
                 {slide.cta.label}

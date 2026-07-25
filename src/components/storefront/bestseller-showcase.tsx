@@ -54,7 +54,7 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
   if (products.length === 0) return null;
 
   return (
-    <section className="relative py-32 md:py-48 z-10 overflow-hidden" aria-label="Bestselling Masterpieces">
+    <section className="relative py-32 md:py-48 z-10 overflow-hidden bg-[#FAFAFA]" aria-label="Bestselling Masterpieces">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
         
         {/* ── Section Header ── */}
@@ -66,16 +66,16 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
           className="flex flex-col md:flex-row items-end justify-between gap-6 mb-20"
         >
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/5 border border-white/10 mb-8 backdrop-blur-md">
+            <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white border border-neutral-200 mb-8 shadow-sm">
               <Flame className="w-4 h-4 text-[#D4AF37]" />
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white">
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1D333B]">
                 Trending Worldwide
               </span>
             </div>
-            <h2 className="font-serif text-5xl md:text-6xl font-normal text-white mb-6 tracking-tight">
+            <h2 className="font-serif text-5xl md:text-6xl font-normal text-neutral-900 mb-6 tracking-tight">
               The Masterpieces
             </h2>
-            <p className="text-lg text-neutral-400 font-light leading-relaxed max-w-xl">
+            <p className="text-lg text-neutral-500 font-light leading-relaxed max-w-xl">
               Discover the most beloved works that have transformed the lives of millions. Curated perfection for the discerning reader.
             </p>
           </div>
@@ -83,7 +83,7 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
           <div className="hidden md:flex items-center gap-6">
             <Link
               href="/shop?sort=best-selling"
-              className="flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-400 hover:text-white transition-colors duration-500 ease-out font-medium pb-2 border-b border-white/10 hover:border-white"
+              className="flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-900 transition-colors duration-500 ease-out font-medium pb-2 border-b border-neutral-200 hover:border-neutral-900"
             >
               View Full Collection
               <ArrowRight className="h-4 w-4" />
@@ -94,10 +94,10 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
               <button
                 onClick={scrollPrev}
                 disabled={!prevBtnEnabled}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border ${
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border bg-white shadow-sm ${
                   prevBtnEnabled 
-                    ? 'border-white/20 text-white hover:bg-white hover:text-[#0A1114]' 
-                    : 'border-white/5 text-neutral-600 cursor-not-allowed'
+                    ? 'border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white' 
+                    : 'border-neutral-100 text-neutral-300 cursor-not-allowed'
                 }`}
                 aria-label="Previous slide"
               >
@@ -106,10 +106,10 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
               <button
                 onClick={scrollNext}
                 disabled={!nextBtnEnabled}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border ${
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border bg-white shadow-sm ${
                   nextBtnEnabled 
-                    ? 'border-white/20 text-white hover:bg-white hover:text-[#0A1114]' 
-                    : 'border-white/5 text-neutral-600 cursor-not-allowed'
+                    ? 'border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white' 
+                    : 'border-neutral-100 text-neutral-300 cursor-not-allowed'
                 }`}
                 aria-label="Next slide"
               >
@@ -149,7 +149,7 @@ export function BestsellerShowcase({ products }: BestsellerShowcaseProps) {
         <div className="mt-16 text-center md:hidden">
           <Link
             href="/shop?sort=best-selling"
-            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-white transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-white/20 bg-white/5 backdrop-blur-md"
+            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-900 transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-neutral-300 bg-white shadow-sm"
           >
             View Full Collection
             <ArrowRight className="h-4 w-4" />

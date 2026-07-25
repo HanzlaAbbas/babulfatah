@@ -315,21 +315,21 @@ export default async function HomePage() {
       {/* ═══════════════════════════════════════════════════════════
           1. HERO CINEMATIC — Optimized for LCP with Suspense
          ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[100svh] w-full bg-[#1D333B] animate-pulse" />}>
+      <React.Suspense fallback={<div className="h-[100svh] w-full bg-[#F8F9FA] animate-pulse" />}>
         <HeroCinematic />
       </React.Suspense>
 
       {/* ═══════════════════════════════════════════════════════════
           2. TRUST MARQUEE — Seamless Framer Motion Infinite Scroll
          ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[60px] w-full bg-[#15262C]" />}>
+      <React.Suspense fallback={<div className="h-[60px] w-full bg-white" />}>
         <TrustMarquee />
       </React.Suspense>
 
       {/* ═══════════════════════════════════════════════════════════
           3. CATEGORY SHOWCASE — Bento Grid
          ═══════════════════════════════════════════════════════════ */}
-      <React.Suspense fallback={<div className="h-[500px] w-full bg-[#0B1518] animate-pulse" />}>
+      <React.Suspense fallback={<div className="h-[500px] w-full bg-white animate-pulse" />}>
         <CategoryShowcase />
       </React.Suspense>
 
@@ -374,12 +374,12 @@ export default async function HomePage() {
             )}
           </div>
         ) : (
-          <section className="py-32 text-center bg-[#FAFAFA]">
+          <section className="py-32 text-center bg-white">
             <div className="container mx-auto px-4">
-              <h2 className="text-3xl font-serif font-bold text-[#1D333B] mb-4">
+              <h2 className="text-3xl font-serif font-bold text-neutral-900 mb-4">
                 Welcome to BabulFatah
               </h2>
-              <div className="border-b-2 border-[#D4AF37] w-24 mx-auto mb-6" />
+              <div className="border-b-2 border-neutral-200 w-24 mx-auto mb-6" />
               <p className="text-neutral-500 max-w-md mx-auto text-lg">
                 {fetchError
                   ? 'Unable to connect to the store database. Please try again in a moment.'

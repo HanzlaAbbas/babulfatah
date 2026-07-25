@@ -136,7 +136,7 @@ const itemVariants = {
 
 export function CategoryShowcase() {
   return (
-    <section className="relative py-32 md:py-48 z-10" aria-label="Curated Collections">
+    <section className="relative py-32 md:py-48 z-10 bg-white" aria-label="Curated Collections">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
         
         {/* ── Section Header ── */}
@@ -148,16 +148,16 @@ export function CategoryShowcase() {
           className="flex flex-col md:flex-row items-end justify-between gap-6 mb-20"
         >
           <div className="max-w-2xl">
-            <h2 className="font-serif text-5xl md:text-6xl font-normal text-white mb-6 tracking-tight">
+            <h2 className="font-serif text-5xl md:text-6xl font-normal text-neutral-900 mb-6 tracking-tight">
               Curated Collections
             </h2>
-            <p className="text-lg text-neutral-400 font-light leading-relaxed max-w-xl">
+            <p className="text-lg text-neutral-500 font-light leading-relaxed max-w-xl">
               Immerse yourself in our meticulously organized library. Every category is a gateway to profound Islamic heritage.
             </p>
           </div>
           <Link
             href="/shop"
-            className="hidden md:flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-400 hover:text-white transition-colors duration-500 ease-out font-medium pb-2 border-b border-white/10 hover:border-white"
+            className="hidden md:flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-900 transition-colors duration-500 ease-out font-medium pb-2 border-b border-neutral-200 hover:border-neutral-900"
           >
             View Full Library
             <ChevronRight className="h-4 w-4" />
@@ -197,7 +197,7 @@ export function CategoryShowcase() {
         <div className="mt-16 text-center md:hidden">
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-white transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-white/20 bg-white/5 backdrop-blur-md"
+            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-900 transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-neutral-300 bg-white shadow-sm"
           >
             View Full Library
             <ChevronRight className="h-4 w-4" />
@@ -218,7 +218,7 @@ function CategoryCard({ category }: { category: CategoryItem }) {
     <motion.div variants={itemVariants} className={isLarge ? 'md:col-span-2' : ''}>
       <Link
         href={`/shop?category=${category.slug}`}
-        className={`group block relative w-full h-full bg-white/[0.02] backdrop-blur-2xl rounded-3xl border border-white/[0.05] p-8 md:p-10 overflow-hidden transition-all duration-500 ease-out hover:bg-white/[0.04] hover:border-white/20 ${
+        className={`group block relative w-full h-full bg-[#FAFAFA] rounded-3xl border border-neutral-200 p-8 md:p-10 overflow-hidden transition-all duration-500 ease-out hover:bg-white hover:shadow-lg hover:border-neutral-300 ${
           isLarge ? 'min-h-[280px] md:min-h-[340px]' : 'min-h-[200px] md:min-h-[240px]'
         }`}
       >
@@ -226,25 +226,25 @@ function CategoryCard({ category }: { category: CategoryItem }) {
           {/* Icon Header */}
           <div className="flex items-start justify-between">
             <div className={`rounded-2xl flex items-center justify-center transition-transform duration-500 ease-out group-hover:scale-110 ${
-              isLarge ? 'w-16 h-16 bg-white/5 border border-white/10' : 'w-12 h-12 bg-transparent'
+              isLarge ? 'w-16 h-16 bg-white border border-neutral-200 shadow-sm' : 'w-12 h-12 bg-transparent'
             }`}>
-              <Icon className={`${isLarge ? 'h-8 w-8 text-white' : 'h-6 w-6 text-neutral-400 group-hover:text-white transition-colors duration-500'}`} strokeWidth={1.5} />
+              <Icon className={`${isLarge ? 'h-8 w-8 text-[#1D333B]' : 'h-6 w-6 text-neutral-400 group-hover:text-[#1D333B] transition-colors duration-500'}`} strokeWidth={1.5} />
             </div>
             
             {/* Arrow indicator */}
-            <div className="w-10 h-10 rounded-full flex items-center justify-center opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-out border border-white/20 bg-white/5">
-              <ChevronRight className="h-4 w-4 text-white" />
+            <div className="w-10 h-10 rounded-full flex items-center justify-center opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-out border border-neutral-200 bg-white shadow-sm">
+              <ChevronRight className="h-4 w-4 text-[#1D333B]" />
             </div>
           </div>
 
           {/* Content Footer */}
           <div className="mt-12">
-            <h3 className={`font-serif font-normal text-white leading-tight mb-3 transition-colors duration-500 ease-out group-hover:text-[#D4AF37] ${
+            <h3 className={`font-serif font-normal text-neutral-900 leading-tight mb-3 transition-colors duration-500 ease-out group-hover:text-[#D4AF37] ${
               isLarge ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'
             }`}>
               {category.name}
             </h3>
-            <p className="text-xs text-neutral-500 uppercase tracking-[0.15em] font-medium group-hover:text-neutral-400 transition-colors duration-500">
+            <p className="text-xs text-neutral-500 uppercase tracking-[0.15em] font-medium transition-colors duration-500">
               {category.count}
             </p>
           </div>

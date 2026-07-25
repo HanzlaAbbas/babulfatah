@@ -62,7 +62,7 @@ export function CategoryProductRow({
   if (products.length === 0) return null;
 
   return (
-    <section className="relative py-24 md:py-32 z-10 overflow-hidden">
+    <section className="relative py-24 md:py-32 z-10 overflow-hidden bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
         
         {/* ── Section Header ── */}
@@ -74,12 +74,12 @@ export function CategoryProductRow({
           className="flex flex-col md:flex-row items-end justify-between gap-6 mb-16"
         >
           <div className="max-w-2xl">
-            <h2 className="font-serif text-3xl md:text-5xl font-normal text-white mb-6">
+            <h2 className="font-serif text-3xl md:text-5xl font-normal text-neutral-900 mb-6">
               {title}
             </h2>
-            <div className="border-b border-white/10 w-20 mb-6" />
+            <div className="border-b border-neutral-200 w-20 mb-6" />
             {subtitle && (
-              <p className="text-lg text-neutral-400 font-light leading-relaxed">
+              <p className="text-lg text-neutral-500 font-light leading-relaxed">
                 {subtitle}
               </p>
             )}
@@ -88,7 +88,7 @@ export function CategoryProductRow({
           <div className="hidden md:flex items-center gap-6">
             <Link
               href={`/shop?category=${categorySlug}`}
-              className="flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-400 hover:text-white transition-colors duration-500 ease-out font-medium pb-2 border-b border-white/10 hover:border-white"
+              className="flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-900 transition-colors duration-500 ease-out font-medium pb-2 border-b border-neutral-200 hover:border-neutral-900"
             >
               View Category
               <ArrowRight className="h-4 w-4" />
@@ -99,10 +99,10 @@ export function CategoryProductRow({
               <button
                 onClick={scrollPrev}
                 disabled={!prevBtnEnabled}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border ${
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border bg-white shadow-sm ${
                   prevBtnEnabled 
-                    ? 'border-white/20 text-white hover:bg-white hover:text-[#0A1114]' 
-                    : 'border-white/5 text-neutral-600 cursor-not-allowed'
+                    ? 'border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white' 
+                    : 'border-neutral-100 text-neutral-300 cursor-not-allowed'
                 }`}
                 aria-label="Previous items"
               >
@@ -111,10 +111,10 @@ export function CategoryProductRow({
               <button
                 onClick={scrollNext}
                 disabled={!nextBtnEnabled}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border ${
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border bg-white shadow-sm ${
                   nextBtnEnabled 
-                    ? 'border-white/20 text-white hover:bg-white hover:text-[#0A1114]' 
-                    : 'border-white/5 text-neutral-600 cursor-not-allowed'
+                    ? 'border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white' 
+                    : 'border-neutral-100 text-neutral-300 cursor-not-allowed'
                 }`}
                 aria-label="Next items"
               >
@@ -154,7 +154,7 @@ export function CategoryProductRow({
         <div className="mt-16 text-center md:hidden">
           <Link
             href={`/shop?category=${categorySlug}`}
-            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-white transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-white/20 bg-white/5 backdrop-blur-md"
+            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-900 transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-neutral-300 bg-white shadow-sm"
           >
             View Category
             <ArrowRight className="h-4 w-4" />

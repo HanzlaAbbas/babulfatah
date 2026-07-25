@@ -3,6 +3,8 @@ import { createGroq } from '@ai-sdk/groq';
 import { generateText, tool } from 'ai';
 import { z } from 'zod';
 
+export const runtime = 'edge';
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // Bab-ul-Fatah Salamee AI — LIVE INVENTORY AWARE (v6.1)
 // ─────────────────────────────────────────────────────────────────────────────────
@@ -407,11 +409,19 @@ export async function POST(req: Request) {
     }
   }
 
-  // ── STRATEGY 3: Direct catalog search (works WITHOUT any API key) ──
-  console.warn('[SALAMEE] No API key. Using direct catalog search.');
-  const lastUserMsg = messages.filter((m: { role: string }) => m.role === 'user').pop()?.content || '';
-  const fallbackResult = await offlineCatalogSearch(lastUserMsg);
-  return Response.json(fallbackResult);
+  // ── STRATEGY 3: Direct catalog search (Fallback) ──
+  console.warn('[SALAMEE] Using direct catalog search fallback.');
+  try {
+    const lastUserMsg = messages.filter((m: { role: string }) => m.role === 'user').pop()?.content || '';
+    const fallbackResult = await offlineCatalogSearch(lastUserMsg);
+    return Response.json(fallbackResult);
+  } catch (err) {
+    console.error('[SALAMEE] Fallback also failed:', err);
+    return Response.json({
+      content: 'I am experiencing connection issues. Please WhatsApp us at +92 326 5903300.',
+      provider: 'fallback'
+    });
+  }
 }
 
 // ── Extract products from tool call results ──
