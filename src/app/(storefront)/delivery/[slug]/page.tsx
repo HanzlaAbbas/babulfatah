@@ -342,7 +342,7 @@ export default async function CityDeliveryPage({ params }: PageProps) {
                 return (
                   <Link
                     key={product.id}
-                    href={`/buy/${product.slug}`}
+                    href={`/shop/${product.slug}`}
                     className="group block rounded-lg border border-border/60 overflow-hidden hover:shadow-lg hover:border-golden/50 transition-all duration-300 bg-white"
                   >
                     <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden">

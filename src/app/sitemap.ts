@@ -71,15 +71,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: index < recentThreshold ? 0.9 : 0.8,
   }));
 
-  // ── 4. Buy Pages (/buy/[slug]) — Prog SEO ──────────────────
-  const buyPages: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${BASE_URL}/buy/${product.slug}`,
-    lastModified: product.updatedAt,
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }));
+  // NOTE: /buy/[slug] pages were consolidated into /shop/[slug] and now
+  // 301-redirect there (see next.config.ts). They are intentionally excluded
+  // from the sitemap so Google only indexes the canonical /shop/[slug] URL.
 
-  // ── 5. Category×Language Combo Pages (/c/[combo]) ──────────
+  // ── 4. Category×Language Combo Pages (/c/[combo]) ──────────
   const topCategories = categories.filter((c) => c.parentId === null);
   const comboPages: MetadataRoute.Sitemap = topCategories.flatMap((cat) =>
     LANG_KEYS.map((lang) => ({
@@ -90,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  // ── 6. Author Pages (/authors/[slug]) ──────────────────────
+  // ── 5. Author Pages (/authors/[slug]) ──────────────────────
   const authorPages: MetadataRoute.Sitemap = authors.map((author) => ({
     url: `${BASE_URL}/authors/${slugify(author.name)}`,
     lastModified: now,
@@ -98,7 +94,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  // ── 7. City Delivery Pages (/delivery/[slug]) ──────────────
+  // ── 6. City Delivery Pages (/delivery/[slug]) ──────────────
   const deliveryPages: MetadataRoute.Sitemap = CITIES.map((city) => ({
     url: `${BASE_URL}/delivery/${city}`,
     lastModified: now,
@@ -110,7 +106,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPages,
     ...categoryPages,
     ...productPages,
-    ...buyPages,
     ...comboPages,
     ...authorPages,
     ...deliveryPages,

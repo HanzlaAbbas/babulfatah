@@ -1,35 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
+// Self-hosted fonts via @fontsource (no runtime request to Google Fonts — better
+// privacy, reliability and LCP). The CSS variables below mirror the original
+// next/font/google variable names so globals.css / tailwind config keep working.
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/playfair-display/400.css";
+import "@fontsource/playfair-display/600.css";
+import "@fontsource/playfair-display/700.css";
+import "@fontsource/playfair-display/800.css";
+import "@fontsource/geist-mono/400.css";
 import { Toaster } from "@/components/ui/toaster";
-
-// -- Inter: Primary UI font --
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-// -- Playfair Display: Elegant serif for headings --
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "600", "700", "800"],
-});
-
-// -- Geist Mono: Code/monospace fallback --
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Accessibility: never disable user pinch-zoom (WCAG 1.4.4).
 };
 
 export const metadata: Metadata = {
@@ -94,6 +83,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Self-hosted font CSS variables (mirror next/font variable names). */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              ":root{--font-inter:'Inter',ui-sans-serif,system-ui,sans-serif;--font-playfair:'Playfair Display',Georgia,'Times New Roman',serif;--font-geist-mono:'Geist Mono',ui-monospace,monospace;}",
+          }}
+        />
         {/* Add js-ready class to enable scroll animations only when JS is active */}
         <script
           dangerouslySetInnerHTML={{
@@ -101,9 +97,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${inter.variable} ${geistMono.variable} ${playfair.variable} font-sans antialiased bg-white text-neutral-900 min-h-screen relative`}
-      >
+      <body className="font-sans antialiased bg-white text-neutral-900 min-h-screen relative">
         {children}
         <Toaster />
       </body>

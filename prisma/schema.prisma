@@ -7,7 +7,12 @@
 // ============================================================
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Use the WASM "library" query engine bundled with the client — no native
+  // binary download required, works in serverless/Vercel and in restricted
+  // build sandboxes.
+  engineType      = "library"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {

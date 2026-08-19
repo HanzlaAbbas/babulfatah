@@ -18,7 +18,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useCart } from '@/store/use-cart';
-import { checkoutSchema, type CheckoutInput } from '@/lib/validations/checkout';
+import { checkoutFormSchema as checkoutSchema, type CheckoutInput } from '@/lib/validations/checkout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -55,6 +55,8 @@ function CheckoutContent() {
   const { items, totalPrice, discountAmount, finalPrice, coupon, clearCartAndCoupon } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [error, setError] = useState('');
 
   const form = useForm<CheckoutInput>({
@@ -100,6 +102,8 @@ function CheckoutContent() {
       }
 
       setOrderId(result.orderId);
+      setOrderNumber(result.orderNumber ?? result.orderId);
+      setOrderTotal(typeof result.totalAmount === 'number' ? result.totalAmount : null);
       clearCartAndCoupon();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
@@ -144,16 +148,26 @@ function CheckoutContent() {
               Order Placed Successfully!
             </h1>
             <p className="text-muted-foreground mt-2">
-              Your order has been received. We&apos;ll contact you to confirm the
-              details.
+              Your order has been received. We&apos;ll contact you shortly on the
+              provided phone number to confirm delivery.
             </p>
           </div>
           <Card className="mx-auto max-w-sm">
-            <CardContent className="p-6 space-y-2">
+            <CardContent className="p-6 space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Order ID</span>
-                <span className="font-mono font-medium">{orderId}</span>
+                <span className="text-muted-foreground">Order Number</span>
+                <span className="font-mono font-semibold tracking-wide text-foreground">
+                  {orderNumber ?? orderId}
+                </span>
               </div>
+              {orderTotal !== null && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Total</span>
+                  <span className="font-medium">
+                    Rs. {orderTotal.toLocaleString('en-PK')}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Payment</span>
                 <Badge variant="outline">Cash on Delivery</Badge>

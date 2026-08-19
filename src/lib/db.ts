@@ -4,6 +4,23 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
+// Re-export the inferred model/delegate types so call sites can import them
+// from `@/lib/db` without reaching into `.prisma/client`.
+export type {
+  Product,
+  Category,
+  Author,
+  Order,
+  OrderItem,
+  User,
+  Coupon,
+  Newsletter,
+  Image,
+  Language,
+  OrderStatus,
+  Role,
+} from '@prisma/client'
+
 /**
  * Neon PostgreSQL connection settings (free tier compatible):
  *   - connection_limit=3: Stay well under the ~20 connection cap
