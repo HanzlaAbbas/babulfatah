@@ -28,7 +28,7 @@ export function ProductCard({ product, variant = 'default' }: ProductCardProps) 
   const addItem = useCart((s) => s.addItem);
   
   const inStock = product.stock > 0;
-  const displayImage = product.images?.[0]?.url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=800&auto=format&fit=crop';
+  const displayImage = product.images?.[0]?.url || '/hero/hero-welcome.jpg';
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();

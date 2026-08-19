@@ -42,12 +42,12 @@ interface ChatMessage {
 
 // ─── Quick Actions (stock-aware) ────────────────────────────────────────────
 const QUICK_ACTIONS = [
-  { label: 'Check Availability', icon: '🔍', query: 'What Quran books are currently in stock? Show me prices too' },
-  { label: 'Hadith Collection', icon: '📜', query: 'Show me your Hadith books that are in stock with prices' },
-  { label: 'Children Books', icon: '👶', query: 'What Islamic children books are available right now?' },
-  { label: 'New Arrivals', icon: '✨', query: 'Show me recently added products that are in stock' },
-  { label: 'Tafseer & Seerah', icon: '📖', query: 'What Tafseer and Seerah books do you have in stock?' },
-  { label: 'Shipping Info', icon: '🚚', query: 'What are your shipping and payment options in Pakistan?' },
+  { label: 'Bestsellers', icon: '🔥', query: 'What are your most popular bestselling books right now?' },
+  { label: 'Recommend for me', icon: '💡', query: 'Can you recommend some good Islamic books for me? What do you suggest?' },
+  { label: 'Quran Collection', icon: '📖', query: 'Show me your Quran books with prices' },
+  { label: 'Gift Ideas', icon: '🎁', query: 'I need a gift for someone — what do you recommend?' },
+  { label: 'Children Books', icon: '👶', query: 'What Islamic children books are available?' },
+  { label: 'Shipping & Payment', icon: '🚚', query: 'What are your shipping and payment options?' },
 ];
 
 // ─── Stock Badge Component ──────────────────────────────────────────────────
@@ -207,9 +207,9 @@ function ChatProductCard({ product }: { product: ProductData }) {
 // ─── Provider Badge ──────────────────────────────────────────────────────────
 function ProviderBadge({ provider }: { provider: string }) {
   const config: Record<string, { label: string; color: string }> = {
-    groq: { label: 'Llama 3.3 70B', color: '#F97316' },
-    gemini: { label: 'Gemini 2.0 Flash', color: '#3B82F6' },
-    catalog: { label: 'Live Inventory', color: '#22C55E' },
+    groq: { label: 'AI Agent + Live Inventory', color: '#F97316' },
+    gemini: { label: 'AI Agent + Live Inventory', color: '#3B82F6' },
+    catalog: { label: 'Live Inventory Search', color: '#22C55E' },
     'fallback-db': { label: 'Live Inventory', color: '#22C55E' },
     fallback: { label: 'Offline', color: '#9CA3AF' },
   };
@@ -335,7 +335,7 @@ export function AIAssistant() {
       id: 'welcome',
       role: 'assistant',
       content:
-        "Assalamu Alaikum! Welcome to Bab-ul-Fatah — I'm **Salamee**, your AI assistant with **live inventory access**.\n\nI can check real-time stock levels, exact prices, and find the perfect book for you. Just ask me:\n- \"Is Sahih Bukhari in stock?\"\n- \"Show me Quran with Urdu translation\"\n- \"What children's books are available?\"\n\nOr tap a quick action below to get started!",
+        "Assalamu Alaikum! 🌙 Welcome to Bab-ul-Fatah — I'm **Salamee**, your personal Islamic bookseller with **live access to 1,900+ books**.\n\nI can help you find the perfect book, check stock & prices, suggest gifts, or answer any question. Just ask me:\n- \"Is Sahih Bukhari in stock?\"\n- \"What do you recommend for a new Muslim?\"\n- \"Show me children's books under Rs. 500\"\n- \"What are your bestsellers?\"\n\nWhat are you looking for today? 📚✨",
     },
   ]);
   const [input, setInput] = useState('');
@@ -417,7 +417,7 @@ export function AIAssistant() {
         id: `welcome-${Date.now()}`,
         role: 'assistant',
         content:
-          "Assalamu Alaikum! How can I help you today? I can check **live inventory** — just ask if any book or product is in stock!",
+          "Assalamu Alaikum! 🌙 How can I help you today? I can find books, check prices, suggest gifts, or answer any question. Just ask!",
       },
     ]);
     setError(null);
@@ -664,9 +664,9 @@ export function AIAssistant() {
                         boxShadow: '0 0 6px rgba(34,197,94,0.5)',
                       }}
                     />
-                    <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', margin: 0 }}>
-                      Online — Live Inventory Access
-                    </p>
+                  <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', margin: 0 }}>
+                    Your Personal Islamic Bookseller
+                  </p>
                   </div>
                 </div>
               </div>

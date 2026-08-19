@@ -29,7 +29,7 @@ function BestsellerCard({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const addItem = useCart((s) => s.addItem);
 
-  const image = product.images[0]?.url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=400';
+  const image = product.images[0]?.url || '/hero/hero-welcome.jpg';
   const inStock = product.stock > 0;
 
   const handleAdd = async (e: React.MouseEvent) => {
