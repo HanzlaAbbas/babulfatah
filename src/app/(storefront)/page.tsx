@@ -2,7 +2,6 @@ import React from 'react';
 import { db } from '@/lib/db';
 
 // ─── New world-class homepage components ──────────────────────────────────────
-import { AnnouncementBar } from '@/components/storefront/announcement-bar';
 import { HomeHero } from '@/components/storefront/home-hero';
 import { HomeBenefits } from '@/components/storefront/home-benefits';
 import { HomeCategories } from '@/components/storefront/home-categories';
@@ -192,10 +191,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
       />
 
-      {/* ── 1. ANNOUNCEMENT BAR ── */}
-      <AnnouncementBar />
-
-      {/* ── 2. HERO ── */}
+      {/* ── 1. HERO ── */}
       <HomeHero />
 
       {/* ── 3. BENEFITS STRIP ── */}

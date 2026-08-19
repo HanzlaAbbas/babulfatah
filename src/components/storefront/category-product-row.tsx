@@ -62,8 +62,8 @@ export function CategoryProductRow({
   if (products.length === 0) return null;
 
   return (
-    <section className="relative py-24 md:py-32 z-10 overflow-hidden bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+    <section className="relative py-10 lg:py-16 overflow-hidden bg-surface">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ── Section Header ── */}
         <motion.div 
@@ -71,54 +71,51 @@ export function CategoryProductRow({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col md:flex-row items-end justify-between gap-6 mb-16"
+          className="flex items-end justify-between gap-6 mb-8"
         >
-          <div className="max-w-2xl">
-            <h2 className="font-serif text-3xl md:text-5xl font-normal text-neutral-900 mb-6">
+          <div>
+            <h2 className="font-serif text-2xl lg:text-3xl font-bold text-brand-dark">
               {title}
             </h2>
-            <div className="border-b border-neutral-200 w-20 mb-6" />
             {subtitle && (
-              <p className="text-lg text-neutral-500 font-light leading-relaxed">
-                {subtitle}
-              </p>
+              <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
             )}
           </div>
 
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-4">
             <Link
               href={`/shop?category=${categorySlug}`}
-              className="flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-900 transition-colors duration-500 ease-out font-medium pb-2 border-b border-neutral-200 hover:border-neutral-900"
+              className="flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-golden transition-colors group"
             >
               View Category
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
             
             {/* Carousel Navigation */}
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <button
                 onClick={scrollPrev}
                 disabled={!prevBtnEnabled}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border bg-white shadow-sm ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 border ${
                   prevBtnEnabled 
-                    ? 'border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white' 
-                    : 'border-neutral-100 text-neutral-300 cursor-not-allowed'
+                    ? 'border-border bg-white text-brand hover:bg-brand hover:text-white hover:border-brand' 
+                    : 'border-border/50 text-muted-foreground/50 cursor-not-allowed'
                 }`}
                 aria-label="Previous items"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={scrollNext}
                 disabled={!nextBtnEnabled}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-out border bg-white shadow-sm ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 border ${
                   nextBtnEnabled 
-                    ? 'border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:text-white' 
-                    : 'border-neutral-100 text-neutral-300 cursor-not-allowed'
+                    ? 'border-border bg-white text-brand hover:bg-brand hover:text-white hover:border-brand' 
+                    : 'border-border/50 text-muted-foreground/50 cursor-not-allowed'
                 }`}
                 aria-label="Next items"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -133,11 +130,11 @@ export function CategoryProductRow({
           className="overflow-hidden" 
           ref={emblaRef}
         >
-          <div className="flex gap-8 py-4 px-1" style={{ marginLeft: '-1rem' }}>
+          <div className="flex gap-4 py-2">
             {products.map((product) => (
               <div
                 key={product.id}
-                className="flex-[0_0_85%] sm:flex-[0_0_45%] lg:flex-[0_0_30%] xl:flex-[0_0_25%] min-w-0 pl-4"
+                className="flex-[0_0_85%] sm:flex-[0_0_45%] lg:flex-[0_0_30%] xl:flex-[0_0_25%] min-w-0"
               >
                 <ProductCard
                   product={{
@@ -151,13 +148,13 @@ export function CategoryProductRow({
         </motion.div>
 
         {/* Mobile: View All */}
-        <div className="mt-16 text-center md:hidden">
+        <div className="mt-6 text-center md:hidden">
           <Link
             href={`/shop?category=${categorySlug}`}
-            className="inline-flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-900 transition-colors duration-500 ease-out font-medium min-h-[48px] px-8 rounded-full border border-neutral-300 bg-white shadow-sm"
+            className="inline-flex items-center justify-center gap-2 bg-brand text-white py-3 px-6 rounded-xl text-sm font-bold tracking-wide transition-all duration-200 hover:bg-brand-dark active:scale-[0.98] shadow-md shadow-brand/20"
           >
             View Category
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

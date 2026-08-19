@@ -46,10 +46,10 @@ function BestsellerCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/shop/${product.slug}`}
-      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-neutral-100 hover:border-[#C9A84C]/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
+      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-border/40 hover:border-golden/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
     >
       {/* Image */}
-      <div className="relative aspect-[3/4] bg-neutral-50 overflow-hidden">
+      <div className="relative aspect-[3/4] bg-surface overflow-hidden">
         <Image
           src={image}
           alt={product.title}
@@ -60,12 +60,12 @@ function BestsellerCard({ product }: { product: Product }) {
         {/* Stock badge */}
         {!inStock && (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-            <span className="text-xs font-bold text-neutral-500 bg-white px-3 py-1 rounded-full border">Sold Out</span>
+            <span className="text-xs font-bold text-muted-foreground bg-white px-3 py-1 rounded-full border">Sold Out</span>
           </div>
         )}
         {/* Language tag */}
         <div className="absolute top-2 left-2">
-          <span className="text-[9px] font-bold bg-[#1D333B] text-white px-2 py-0.5 rounded-full uppercase tracking-wide">
+          <span className="text-[9px] font-bold bg-brand text-white px-2 py-0.5 rounded-full uppercase tracking-wide">
             {product.language}
           </span>
         </div>
@@ -73,19 +73,19 @@ function BestsellerCard({ product }: { product: Product }) {
 
       {/* Info */}
       <div className="p-3 flex flex-col flex-1">
-        <p className="text-[10px] text-neutral-400 uppercase tracking-wider mb-1 font-medium">
+        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 font-medium">
           {product.category.name}
         </p>
-        <h3 className="text-xs sm:text-sm font-semibold text-[#1A1A2E] leading-snug line-clamp-2 flex-1 mb-2 group-hover:text-[#1D333B]">
+        <h3 className="text-xs sm:text-sm font-semibold text-brand-dark leading-snug line-clamp-2 flex-1 mb-2 group-hover:text-brand transition-colors">
           {product.title}
         </h3>
         {product.author && (
-          <p className="text-[10px] text-neutral-400 line-clamp-1 mb-2">{product.author.name}</p>
+          <p className="text-[10px] text-muted-foreground line-clamp-1 mb-2">{product.author.name}</p>
         )}
 
         {/* Price + Cart */}
         <div className="flex items-center justify-between mt-auto">
-          <span className="text-sm font-bold text-[#1D333B]">
+          <span className="text-sm font-bold text-brand-dark">
             Rs. {product.price.toLocaleString('en-PK')}
           </span>
 
@@ -97,16 +97,16 @@ function BestsellerCard({ product }: { product: Product }) {
               added
                 ? 'bg-emerald-500 border-emerald-500 text-white'
                 : adding
-                ? 'bg-neutral-100 border-neutral-200 text-neutral-300'
+                ? 'bg-surface border-border text-muted-foreground'
                 : inStock
-                ? 'bg-white border-neutral-200 text-[#1D333B] hover:bg-[#1D333B] hover:text-white hover:border-[#1D333B]'
-                : 'opacity-40 cursor-not-allowed bg-white border-neutral-100 text-neutral-300'
+                ? 'bg-white border-border text-brand hover:bg-brand hover:text-white hover:border-brand'
+                : 'opacity-40 cursor-not-allowed bg-white border-border/50 text-muted-foreground'
             }`}
           >
             {added ? (
               <Check className="w-3.5 h-3.5" />
             ) : adding ? (
-              <div className="w-3 h-3 border-2 border-neutral-300 border-t-transparent rounded-full animate-spin" />
+              <div className="w-3 h-3 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
             ) : (
               <ShoppingCart className="w-3.5 h-3.5" />
             )}
@@ -129,16 +129,16 @@ export function HomeBestsellers({ products }: HomeBestsellersProps) {
         <div className="flex items-center justify-between mb-6 lg:mb-8">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-5 h-0.5 bg-[#C9A84C]" />
-              <span className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest">Bestsellers</span>
+              <div className="w-5 h-0.5 bg-golden" />
+              <span className="text-xs font-bold text-golden-dark uppercase tracking-widest">Bestsellers</span>
             </div>
-            <h2 className="font-serif text-2xl lg:text-3xl font-bold text-[#1A1A2E]">
+            <h2 className="font-serif text-2xl lg:text-3xl font-bold text-brand-dark">
               Most Popular Books
             </h2>
           </div>
           <Link
             href="/shop"
-            className="flex items-center gap-1.5 text-sm font-semibold text-[#1D333B] hover:text-[#C9A84C] transition-colors group"
+            className="flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-golden transition-colors group"
           >
             <span className="hidden sm:inline">View All</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -156,7 +156,7 @@ export function HomeBestsellers({ products }: HomeBestsellersProps) {
         <div className="flex justify-center mt-8">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 bg-[#1D333B] text-white py-3 px-8 rounded-xl text-sm font-bold tracking-wide hover:bg-[#15262C] transition-all shadow-md shadow-[#1D333B]/20 hover:-translate-y-0.5"
+            className="inline-flex items-center justify-center gap-2 bg-brand text-white py-3 px-8 rounded-xl text-sm font-bold tracking-wide transition-all duration-200 hover:bg-brand-dark active:scale-[0.98] shadow-md shadow-brand/20 hover:shadow-lg hover:-translate-y-0.5"
           >
             View All Bestsellers
             <ArrowRight className="w-4 h-4" />

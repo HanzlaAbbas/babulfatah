@@ -37,7 +37,7 @@ const pillars = [
 
 export function HomeTrust() {
   return (
-    <section className="relative bg-[#1D333B] overflow-hidden py-14 lg:py-20">
+    <section className="relative bg-brand overflow-hidden py-14 lg:py-20">
       {/* Background Islamic geometry */}
       <div className="absolute inset-0 opacity-[0.04]">
         {[...Array(20)].map((_, i) => (
@@ -60,9 +60,9 @@ export function HomeTrust() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-10 lg:mb-14">
-          <div className="inline-flex items-center gap-2 bg-[#C9A84C]/10 border border-[#C9A84C]/20 rounded-full px-4 py-1.5 mb-4">
-            <IslamicStar className="w-3 h-3 text-[#C9A84C]" />
-            <span className="text-[11px] font-bold text-[#C9A84C] uppercase tracking-widest">Our Promise</span>
+          <div className="inline-flex items-center gap-2 bg-golden/10 border border-golden/20 rounded-full px-4 py-1.5 mb-4">
+            <IslamicStar className="w-3 h-3 text-golden" />
+            <span className="text-[11px] font-bold text-golden uppercase tracking-widest">Our Promise</span>
           </div>
           <h2 className="font-serif text-2xl lg:text-4xl font-bold text-white mb-3">
             Why Muslims Trust Babulfatah
@@ -77,11 +77,11 @@ export function HomeTrust() {
           {pillars.map((p) => (
             <div
               key={p.title}
-              className="group relative bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-[#C9A84C]/30 transition-all duration-300"
+              className="group relative bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-golden/30 transition-all duration-300"
             >
               {/* Icon */}
-              <div className="w-12 h-12 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 flex items-center justify-center mb-4 group-hover:bg-[#C9A84C]/20 transition-colors">
-                <p.icon className="w-5 h-5 text-[#C9A84C]" />
+              <div className="w-12 h-12 rounded-xl bg-golden/10 border border-golden/20 flex items-center justify-center mb-4 group-hover:bg-golden/20 transition-colors">
+                <p.icon className="w-5 h-5 text-golden" />
               </div>
 
               {/* Stat */}

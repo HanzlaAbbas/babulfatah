@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -85,13 +85,26 @@ function CollapsibleSection({
   defaultOpen?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  // Detect desktop on mount
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    setIsDesktop(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  // On desktop, always show content
+  const isVisible = isDesktop || isOpen;
 
   return (
     <div className="border-b border-white/15 lg:border-0">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center justify-between w-full py-4 text-left group lg:cursor-default lg:py-0"
-        aria-expanded={isOpen}
+        aria-expanded={isVisible}
       >
         <h4 className="text-xs font-semibold uppercase tracking-wider text-golden">
           {title}
@@ -103,8 +116,8 @@ function CollapsibleSection({
         />
       </button>
       <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out lg:!max-h-none lg:!opacity-100 ${
-          isOpen ? 'max-h-[500px] opacity-100 pb-4' : 'max-h-0 opacity-0'
+        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          isVisible ? 'max-h-[500px] opacity-100 pb-4' : 'max-h-0 opacity-0'
         }`}
       >
         {children}
@@ -164,7 +177,7 @@ export function Footer() {
       <div className="h-[2px] bg-gradient-to-r from-transparent via-golden/60 to-transparent" />
 
       <div className="container mx-auto px-4 md:px-6 py-10 md:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-0 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
           {/* ── Column 1: Brand ── */}
           <div className="pb-6 lg:pb-0 lg:col-span-2">
             <div className="mb-4 flex items-center gap-3">
@@ -185,7 +198,7 @@ export function Footer() {
               </div>
             </div>
 
-            <p className="text-white text-sm leading-relaxed mb-5 max-w-xs opacity-90">
+            <p className="text-white/80 text-sm leading-relaxed mb-5 max-w-xs">
               Pakistan&apos;s most trusted online Islamic bookstore. Authentic books, Quran, Hadith, Tafseer, Seerah, and more — delivered nationwide.
             </p>
 

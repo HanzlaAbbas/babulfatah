@@ -12,16 +12,41 @@ export function NewsletterPopup() {
   const [copied, setCopied] = useState(false);
   const submitted = useRef(false);
 
-  // Show popup after 15 seconds, only once per session
+  // Exit-intent detection + scroll depth (desktop + mobile)
   useEffect(() => {
     const dismissed = sessionStorage.getItem('newsletter-dismissed');
     if (dismissed) return;
 
-    const timer = setTimeout(() => {
-      setOpen(true);
-    }, 15000);
+    // Desktop: mouse leaves viewport from top
+    const handleMouseLeave = (e: MouseEvent) => {
+      if (e.clientY <= 0) {
+        setOpen(true);
+        document.removeEventListener('mouseleave', handleMouseLeave);
+      }
+    };
 
-    return () => clearTimeout(timer);
+    // Mobile: scroll past 60% of page
+    const handleScroll = () => {
+      const scrollPercent = (window.scrollY + window.innerHeight) / document.body.scrollHeight;
+      if (scrollPercent > 0.6) {
+        setOpen(true);
+        window.removeEventListener('scroll', handleScroll);
+      }
+    };
+
+    // Fallback: show after 45 seconds (much more polite than 15s)
+    const fallbackTimer = setTimeout(() => {
+      setOpen(true);
+    }, 45000);
+
+    document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('scroll', handleScroll);
+      clearTimeout(fallbackTimer);
+    };
   }, []);
 
   const handleSubscribe = useCallback(async () => {
@@ -53,7 +78,7 @@ export function NewsletterPopup() {
           setCouponCode(data.couponCode);
         }
 
-        // Auto close after 8 seconds (more time to copy coupon)
+        // Auto close after 8 seconds
         setTimeout(() => {
           setOpen(false);
           sessionStorage.setItem('newsletter-dismissed', 'true');
@@ -108,14 +133,14 @@ export function NewsletterPopup() {
         onClick={handleClose}
       />
 
-      {/* Popup card — centered on all screens */}
+      {/* Popup card */}
       <div
-        className="relative w-full max-w-[380px] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-[380px] bg-white rounded-2xl shadow-2xl overflow-hidden"
         style={{
           animation: 'fadeInUp 0.3s ease-out',
         }}
       >
-        {/* Close button — always visible, easy to tap on mobile */}
+        {/* Close button */}
         <button
           onClick={handleClose}
           className="absolute top-3 right-3 z-10 h-8 w-8 flex items-center justify-center rounded-full bg-black/5 hover:bg-black/10 text-gray-400 hover:text-gray-600 transition-colors"
@@ -125,14 +150,14 @@ export function NewsletterPopup() {
         </button>
 
         {status === 'success' && couponCode ? (
-          /* ── Success State: Show coupon code ── */
+          /* Success State: Show coupon code */
           <div className="px-5 pt-8 pb-6 text-center">
             {/* Green checkmark */}
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
               <CheckCircle className="h-8 w-8 text-green-500" />
             </div>
 
-            <h2 className="text-xl font-bold text-foreground font-serif mb-1">
+            <h2 className="text-xl font-bold text-brand-dark font-serif mb-1">
               JazakAllah Khair!
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
@@ -141,10 +166,6 @@ export function NewsletterPopup() {
 
             {/* Coupon code box */}
             <div className="bg-brand rounded-xl p-4 mb-4 relative overflow-hidden">
-              {/* Decorative pattern */}
-              <div className="absolute inset-0 opacity-5 bg-[length:20px_20px]" style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/g%3E%3C/svg%3E")`,
-              }} />
               <div className="relative">
                 <p className="text-[11px] text-white/60 uppercase tracking-wider font-medium mb-1">
                   Your 10% Discount Code
@@ -178,17 +199,10 @@ export function NewsletterPopup() {
             </p>
           </div>
         ) : (
-          /* ── Subscribe Form ── */
+          /* Subscribe Form */
           <>
             {/* Golden header */}
             <div className="relative bg-gradient-to-br from-golden via-golden to-golden-dark px-5 py-7 text-center overflow-hidden">
-              {/* Decorative pattern */}
-              <div
-                className="absolute inset-0 opacity-10 bg-[length:60px_60px]"
-                style={{
-                  backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                }}
-              />
               <div className="relative z-10">
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
                   <Mail className="h-6 w-6 text-golden-foreground" />
@@ -217,7 +231,7 @@ export function NewsletterPopup() {
                     setErrorMsg('');
                   }}
                   onKeyDown={handleKeyDown}
-                  className="w-full h-11 px-4 rounded-xl border border-border/60 bg-surface text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-golden focus:ring-2 focus:ring-golden/15 transition-all"
+                  className="w-full h-11 px-4 rounded-xl border border-border/60 bg-surface text-sm text-brand-dark placeholder:text-muted-foreground/60 focus:outline-none focus:border-golden focus:ring-2 focus:ring-golden/15 transition-all"
                   disabled={status === 'loading'}
                   autoComplete="email"
                 />

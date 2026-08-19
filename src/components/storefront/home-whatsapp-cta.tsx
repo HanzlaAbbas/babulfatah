@@ -2,7 +2,7 @@
 
 export function HomeWhatsappCta() {
   return (
-    <section className="bg-[#FAFAF8] py-10 lg:py-14">
+    <section className="bg-surface py-10 lg:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative bg-[#25D366] rounded-3xl overflow-hidden">
           {/* Background pattern */}
@@ -10,10 +10,10 @@ export function HomeWhatsappCta() {
             <svg className="w-full h-full" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
               <defs>
                 <pattern id="wa-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <circle cx="10" cy="10" r="2" fill="white"/>
+                  <circle cx="10" cy="10" r="2" fill="white" />
                 </pattern>
               </defs>
-              <rect width="100%" height="100%" fill="url(#wa-dots)"/>
+              <rect width="100%" height="100%" fill="url(#wa-dots)" />
             </svg>
           </div>
 
