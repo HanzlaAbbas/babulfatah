@@ -77,3 +77,16 @@ enrichment-log.txt
 fix-categories.js
 analyze-categories.js
 worklog.md
+# ── P0 audit: leaked-credential prevention ──
+# Never commit raw Neon/DB connection strings under any filename.
+postgresql*.env
+*neon*.env
+*.env.local
+.env.production
+
+# P0 audit: deployment artifacts / host control-panel scripts
+/download/
+/.zscripts/
+*.log
+dev.pid
+server.log

@@ -123,7 +123,7 @@ export async function DELETE(
     }
 
     // Prevent deletion if category has products
-    if (category._count.products > 0) {
+    if ((category._count?.products ?? 0) > 0) {
       return NextResponse.json(
         { error: "Cannot delete category with products. Reassign products first." },
         { status: 400 }

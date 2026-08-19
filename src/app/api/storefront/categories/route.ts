@@ -30,6 +30,9 @@ async function buildCategoryTree(
     orderBy: { name: "asc" },
   });
 
+  // Defensive: db may return null/undefined in degraded environments.
+  if (!Array.isArray(categories)) return [];
+
   if (depth >= maxDepth - 1) {
     return categories.map((cat) => ({
       id: cat.id,
