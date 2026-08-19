@@ -613,15 +613,16 @@ export async function POST(req: Request) {
   const { messages } = await req.json();
   const hasGroqKey = !!process.env.GROQ_API_KEY;
   const hasGeminiKey = !!process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  console.log(`[SALAMEE] Keys — Groq: ${hasGroqKey}, Gemini: ${hasGeminiKey}`);
 
-  // ── STRATEGY 1: Groq (Llama 3.3 70B) + Tool Calling ──
+  // ── STRATEGY 1: Groq GPT-OSS-120B + Tool Calling ──
   if (hasGroqKey) {
     try {
       const { text, toolResults } = await generateText({
-        model: groq('llama-3.3-70b-versatile'),
+        model: groq('openai/gpt-oss-120b'),
         system: SYSTEM_PROMPT,
         messages,
-        maxOutputTokens: 1500,
+        maxOutputTokens: 4096,
         temperature: 0.7,
         tools: {
           searchProducts: searchProductsTool,
@@ -632,7 +633,7 @@ export async function POST(req: Request) {
           getRelatedProducts: getRelatedProductsTool,
           getStoreInfo: getStoreInfoTool,
         },
-        stopWhen: stepCountIs(3),
+        stopWhen: stepCountIs(5),
       });
       const extractedProducts = extractProducts(toolResults);
       return Response.json({ content: text, provider: 'groq', products: extractedProducts.length > 0 ? extractedProducts : undefined });
@@ -648,7 +649,7 @@ export async function POST(req: Request) {
         model: google('gemini-2.0-flash'),
         system: SYSTEM_PROMPT,
         messages,
-        maxOutputTokens: 1500,
+        maxOutputTokens: 4096,
         temperature: 0.65,
         tools: {
           searchProducts: searchProductsTool,
@@ -659,7 +660,7 @@ export async function POST(req: Request) {
           getRelatedProducts: getRelatedProductsTool,
           getStoreInfo: getStoreInfoTool,
         },
-        stopWhen: stepCountIs(3),
+        stopWhen: stepCountIs(5),
       });
       const extractedProducts = extractProducts(toolResults);
       return Response.json({ content: text, provider: 'gemini', products: extractedProducts.length > 0 ? extractedProducts : undefined });
@@ -683,16 +684,16 @@ export async function POST(req: Request) {
   }
 }
 
-// ── Extract products from tool call results ──
+// ── Extract products from tool call results (AI SDK v6 format) ──
 function extractProducts(toolResults: any): any[] {
-  if (!toolResults) return [];
+  if (!toolResults || !Array.isArray(toolResults)) return [];
   const products: any[] = [];
-  for (const step of toolResults) {
-    for (const result of step.result) {
-      if (result.type === 'tool-result') {
-        if (Array.isArray(result.result)) products.push(...result.result);
-        else if (result.result?.products) products.push(...result.result.products);
-      }
+  for (const result of toolResults) {
+    // AI SDK v6: each result has { toolCallId, toolName, args, result }
+    if (result?.result) {
+      if (Array.isArray(result.result)) products.push(...result.result);
+      else if (result.result.products) products.push(...result.result.products);
+      else if (result.result.topProducts) products.push(...result.result.topProducts);
     }
   }
   return products;
