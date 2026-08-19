@@ -6,11 +6,7 @@ import { z } from 'zod';
 export const runtime = 'edge';
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// Bab-ul-Fatah Salamee AI — FULL SALES AGENT (v7)
-// ═══════════════════════════════════════════════════════════════════════════════
-// This is not just a chatbot — Salamee is a passionate Islamic bookseller
-// who knows every book, every author, and genuinely wants to help.
-// She upsells, cross-sells, handles objections, and builds relationships.
+// Bab-ul-Fatah Salamee AI — FULL SALES AGENT (v7.1)
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import salameeCatalogData from '@/data/salamee-catalog.json';
@@ -57,24 +53,14 @@ function searchCatalog(params: {
     results = results.filter(item => item.a && item.a.toLowerCase().includes(authorLower));
   }
 
-  if (inStockOnly) {
-    results = results.filter(item => item.s === 1);
-  }
-
-  if (minPrice) {
-    results = results.filter(item => item.p >= minPrice);
-  }
-
-  if (maxPrice) {
-    results = results.filter(item => item.p <= maxPrice);
-  }
-
+  if (inStockOnly) results = results.filter(item => item.s === 1);
+  if (minPrice) results = results.filter(item => item.p >= minPrice);
+  if (maxPrice) results = results.filter(item => item.p <= maxPrice);
   if (language) {
     const langLower = language.toLowerCase();
     results = results.filter(item => item.l.toLowerCase().includes(langLower));
   }
 
-  // Sort: in-stock first, then by relevance
   results.sort((a, b) => {
     if (a.s !== b.s) return b.s - a.s;
     return a.t.length - b.t.length;
@@ -101,49 +87,35 @@ function getCategoryStats(categoryName: string) {
 function getStoreStats() {
   const totalProducts = CATALOG.length;
   const inStock = CATALOG.filter(item => item.s === 1).length;
-  const categories = [...new Set(CATALOG.map(item => item.c))];
-  const topCategories = categories.slice(0, 10);
+  const categories = [...new Set(CATALOG.map(item => item.c))].slice(0, 10);
   const languages = [...new Set(CATALOG.map(item => item.l))];
   const prices = CATALOG.filter(item => item.s === 1).map(item => item.p);
   return {
     totalProducts,
     inStock,
     outOfStock: totalProducts - inStock,
-    categories: topCategories,
+    categories,
     languages,
     priceRange: prices.length > 0 ? { min: Math.min(...prices), max: Math.max(...prices) } : { min: 0, max: 0 },
   };
 }
 
 function getRelatedProducts(product: CatalogItem, limit = 4): CatalogItem[] {
-  // Find products in same category or by same author
   const related = CATALOG.filter(item =>
-    item.t !== product.t && (
-      item.c === product.c ||
-      (product.a && item.a === product.a)
-    ) && item.s === 1
+    item.t !== product.t && (item.c === product.c || (product.a && item.a === product.a)) && item.s === 1
   );
   return related.slice(0, limit);
 }
 
 function getBestsellers(limit = 8): CatalogItem[] {
-  // Products with highest stock (proxy for popularity) that are in stock
-  return CATALOG
-    .filter(item => item.s === 1)
-    .sort((a, b) => b.p - a.p) // Higher price = more premium
-    .slice(0, limit);
+  return CATALOG.filter(item => item.s === 1).sort((a, b) => b.p - a.p).slice(0, limit);
 }
 
 function getNewArrivals(limit = 6): CatalogItem[] {
-  // Last items in catalog (proxy for newest)
-  return CATALOG
-    .filter(item => item.s === 1)
-    .slice(-limit)
-    .reverse();
+  return CATALOG.filter(item => item.s === 1).slice(-limit).reverse();
 }
 
 function getPriceRange() {
-  const prices = CATALOG.filter(item => item.s === 1).map(item => item.p);
   return {
     budget: CATALOG.filter(item => item.s === 1 && item.p <= 500).length,
     midRange: CATALOG.filter(item => item.s === 1 && item.p > 500 && item.p <= 2000).length,
@@ -249,7 +221,7 @@ Use tools for ANY question about products, availability, prices, recommendations
 // ═══════════════════════════════════════════════════════════════════════════════
 
 const searchProductsTool = tool({
-  description: `Search the Bab-ul-Fatah catalog (1,900+ products). Use for ANY product/book question. Returns real titles, authors, prices in Rs., and LIVE stock status. Can filter by category, author, language, price range, and stock.`,
+  description: `Search the Bab-ul-Fatah catalog (1,900+ products). Use for ANY product/book question. Returns real titles, authors, prices in Rs., and LIVE stock status.`,
   inputSchema: z.object({
     query: z.string().optional().describe('Search terms — book title, topic, product name, or author'),
     category: z.string().optional().describe('Category filter'),
@@ -263,13 +235,8 @@ const searchProductsTool = tool({
   execute: async (params) => {
     const results = searchCatalog(params);
     return results.map(item => ({
-      title: item.t,
-      price: item.p,
-      stock: item.s,
-      category: item.c,
-      author: item.a,
-      language: item.l,
-      image: item.img,
+      title: item.t, price: item.p, stock: item.s, category: item.c,
+      author: item.a, language: item.l, image: item.img,
       slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     }));
   },
@@ -283,13 +250,8 @@ const checkAvailabilityTool = tool({
   execute: async ({ title }) => {
     const results = searchCatalog({ query: title, limit: 5 });
     return results.map(item => ({
-      title: item.t,
-      price: item.p,
-      stock: item.s,
-      category: item.c,
-      author: item.a,
-      language: item.l,
-      image: item.img,
+      title: item.t, price: item.p, stock: item.s, category: item.c,
+      author: item.a, language: item.l, image: item.img,
       slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     }));
   },
@@ -303,23 +265,13 @@ const categoryOverviewTool = tool({
   }),
   execute: async ({ categoryName, inStockOnly }) => {
     const stats = getCategoryStats(categoryName);
-    const topProducts = inStockOnly
-      ? stats.topProducts.filter((item) => item.s === 1)
-      : stats.topProducts;
+    const topProducts = inStockOnly ? stats.topProducts.filter((item) => item.s === 1) : stats.topProducts;
     return {
-      total: stats.total,
-      inStock: stats.inStock,
-      minPrice: stats.minPrice,
-      maxPrice: stats.maxPrice,
-      avgPrice: stats.avgPrice,
+      total: stats.total, inStock: stats.inStock,
+      minPrice: stats.minPrice, maxPrice: stats.maxPrice, avgPrice: stats.avgPrice,
       products: topProducts.map(item => ({
-        title: item.t,
-        price: item.p,
-        stock: item.s,
-        category: item.c,
-        author: item.a,
-        language: item.l,
-        image: item.img,
+        title: item.t, price: item.p, stock: item.s, category: item.c,
+        author: item.a, language: item.l, image: item.img,
         slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
       })),
     };
@@ -327,28 +279,21 @@ const categoryOverviewTool = tool({
 });
 
 const getRecommendationsTool = tool({
-  description: `Get personalized book recommendations. Use when customer asks "What do you recommend?", "Suggest something", "What's good?", or wants help choosing. Based on their interests, budget, or needs.`,
+  description: `Get personalized book recommendations. Use when customer asks "What do you recommend?", "Suggest something", "What's good?".`,
   inputSchema: z.object({
-    interest: z.string().optional().describe('Topic of interest: Quran, Hadith, Seerah, Children, Fiqh, etc.'),
-    budget: z.string().optional().describe('Budget range: "under 500", "500-2000", "premium"'),
-    forWhom: z.string().optional().describe('Who is it for: "myself", "my child", "gift", "new Muslim"'),
+    interest: z.string().optional().describe('Topic of interest'),
+    budget: z.string().optional().describe('Budget range'),
+    forWhom: z.string().optional().describe('Who is it for'),
   }),
   execute: async ({ interest, budget, forWhom }) => {
     let minPrice: number | undefined;
     let maxPrice: number | undefined;
-
     if (budget) {
       const b = budget.toLowerCase();
-      if (b.includes('under') || b.includes('cheap') || b.includes('budget')) {
-        maxPrice = 500;
-      } else if (b.includes('500') || b.includes('mid') || b.includes('medium')) {
-        minPrice = 500;
-        maxPrice = 2000;
-      } else if (b.includes('premium') || b.includes('best') || b.includes('expensive')) {
-        minPrice = 2000;
-      }
+      if (b.includes('under') || b.includes('cheap') || b.includes('budget')) maxPrice = 500;
+      else if (b.includes('500') || b.includes('mid') || b.includes('medium')) { minPrice = 500; maxPrice = 2000; }
+      else if (b.includes('premium') || b.includes('best') || b.includes('expensive')) minPrice = 2000;
     }
-
     let categoryFilter: string | undefined;
     if (interest) {
       const i = interest.toLowerCase();
@@ -359,98 +304,55 @@ const getRecommendationsTool = tool({
       else if (i.includes('fiqh') || i.includes('worship')) categoryFilter = 'Fiqh';
       else categoryFilter = interest;
     }
-
-    const results = searchCatalog({
-      category: categoryFilter,
-      inStockOnly: true,
-      minPrice,
-      maxPrice,
-      limit: 6,
-    });
-
+    const results = searchCatalog({ category: categoryFilter, inStockOnly: true, minPrice, maxPrice, limit: 6 });
     return results.map(item => ({
-      title: item.t,
-      price: item.p,
-      stock: item.s,
-      category: item.c,
-      author: item.a,
-      language: item.l,
-      image: item.img,
+      title: item.t, price: item.p, stock: item.s, category: item.c,
+      author: item.a, language: item.l, image: item.img,
       slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     }));
   },
 });
 
 const getBestsellersTool = tool({
-  description: `Get the current bestsellers and most popular items. Use when customer asks "What's popular?", "What are your bestsellers?", "What do people buy most?".`,
-  inputSchema: z.object({
-    limit: z.number().optional().describe('Number of results (default 6)'),
-  }),
+  description: `Get the current bestsellers and most popular items.`,
+  inputSchema: z.object({ limit: z.number().optional().describe('Number of results (default 6)') }),
   execute: async ({ limit }) => {
     const results = getBestsellers(limit || 6);
     return results.map(item => ({
-      title: item.t,
-      price: item.p,
-      stock: item.s,
-      category: item.c,
-      author: item.a,
-      language: item.l,
-      image: item.img,
+      title: item.t, price: item.p, stock: item.s, category: item.c,
+      author: item.a, language: item.l, image: item.img,
       slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     }));
   },
 });
 
 const getRelatedProductsTool = tool({
-  description: `Find products related to a specific item — same category or same author. Use after showing a product to suggest complementary items or alternatives.`,
-  inputSchema: z.object({
-    productTitle: z.string().describe('Title of the product to find related items for'),
-  }),
+  description: `Find products related to a specific item — same category or same author. Use after showing a product to suggest complementary items.`,
+  inputSchema: z.object({ productTitle: z.string().describe('Title of the product to find related items for') }),
   execute: async ({ productTitle }) => {
     const matches = searchCatalog({ query: productTitle, limit: 1 });
     if (matches.length === 0) return [];
     const related = getRelatedProducts(matches[0], 4);
     return related.map(item => ({
-      title: item.t,
-      price: item.p,
-      stock: item.s,
-      category: item.c,
-      author: item.a,
-      language: item.l,
-      image: item.img,
+      title: item.t, price: item.p, stock: item.s, category: item.c,
+      author: item.a, language: item.l, image: item.img,
       slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     }));
   },
 });
 
 const getStoreInfoTool = tool({
-  description: `Get store information — shipping, payment, returns, contact details. Use for questions about delivery, COD, payment methods, returns policy.`,
-  inputSchema: z.object({
-    topic: z.string().optional().describe('Specific topic: shipping, payment, returns, contact, general'),
-  }),
-  execute: async ({ topic }) => {
+  description: `Get store information — shipping, payment, returns, contact details.`,
+  inputSchema: z.object({ topic: z.string().optional().describe('Specific topic') }),
+  execute: async () => {
     const stats = getStoreStats();
     const priceRanges = getPriceRange();
     return {
-      storeName: 'Bab-ul-Fatah',
-      website: 'babulfatah.com',
-      whatsapp: '+92 326 5903300',
-      totalProducts: stats.totalProducts,
-      inStock: stats.inStock,
-      categories: stats.categories,
-      languages: stats.languages,
-      priceRange: stats.priceRange,
-      priceRanges,
-      payment: {
-        methods: ['Cash on Delivery (COD)', 'JazzCash', 'EasyPaisa', 'Bank Transfer'],
-        codAvailable: true,
-      },
-      shipping: {
-        freeOver: 5000,
-        majorCities: '3-5 business days',
-        remoteAreas: '5-7 business days',
-        international: 'Available via WhatsApp',
-      },
+      storeName: 'Bab-ul-Fatah', website: 'babulfatah.com', whatsapp: '+92 326 5903300',
+      totalProducts: stats.totalProducts, inStock: stats.inStock,
+      categories: stats.categories, languages: stats.languages, priceRange: stats.priceRange, priceRanges,
+      payment: { methods: ['Cash on Delivery (COD)', 'JazzCash', 'EasyPaisa', 'Bank Transfer'], codAvailable: true },
+      shipping: { freeOver: 5000, majorCities: '3-5 business days', remoteAreas: '5-7 business days', international: 'Available via WhatsApp' },
       returns: 'Contact within 7 days for damaged/wrong items',
       bulkOrders: 'Special discounts available via WhatsApp',
     };
@@ -458,95 +360,169 @@ const getStoreInfoTool = tool({
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// SMART OFFLINE FALLBACK (conversational, no API key needed)
+// SMART OFFLINE FALLBACK — CONVERSATIONAL, HUMAN-LIKE
 // ═══════════════════════════════════════════════════════════════════════════════
 
-async function offlineCatalogSearch(msg: string): Promise<{ content: string; products?: any[]; provider: string }> {
-  const l = msg.toLowerCase();
+function extractSearchTerms(msg: string): string {
+  return msg
+    .replace(/^(is|do you|are|what|show|tell|we|can|have|any|some|the|a|an|i|my|me)\s+/gi, '')
+    .replace(/is (this|that|it|the book|the product)\s*/gi, '')
+    .replace(/do you (have|sell|carry|stock)\s*/gi, '')
+    .replace(/are (there|these|they)\s*/gi, '')
+    .replace(/what (books|products|items) (do you have|are available|are there|do you sell)\s*/gi, '')
+    .replace(/show me\s*/gi, '')
+    .replace(/tell me about\s*/gi, '')
+    .replace(/i('m| am) (looking for|searching for|trying to find)\s*/gi, '')
+    .replace(/i want\s*/gi, '')
+    .replace(/i need\s*/gi, '')
+    .replace(/recommend(s|ed|ation)?\s*/gi, '')
+    .replace(/suggest(s|ion)?\s*/gi, '')
+    .replace(/available\??/gi, '')
+    .replace(/in stock\??/gi, '')
+    .replace(/\?/g, '')
+    .replace(/please/gi, '')
+    .trim();
+}
 
-  // Greetings
-  if (l.match(/^(hi|hey|hello|salaam|assalam|aoa|walaikum|start|help|hey|yo)/)) {
+function formatProduct(item: CatalogItem, index: number): string {
+  const status = item.s === 1 ? '✅ In Stock' : '🔴 Sold Out';
+  const authorStr = item.a ? ` by **${item.a}**` : '';
+  const langStr = item.l ? ` [${item.l}]` : '';
+  return `${index + 1}. **${item.t}**${authorStr}${langStr}\n   ${status} | Rs. ${item.p.toLocaleString()} | ${item.c}`;
+}
+
+function mapProduct(item: CatalogItem) {
+  return {
+    title: item.t, price: item.p, stock: item.s, category: item.c,
+    author: item.a, language: item.l, image: item.img,
+    slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+  };
+}
+
+async function offlineCatalogSearch(msg: string): Promise<{ content: string; products?: any[]; provider: string }> {
+  const l = msg.toLowerCase().trim();
+
+  // ── GREETINGS ──
+  if (l.match(/^(hi|hey|hello|salaam|assalam|aoa|walaikum|start|help|yo|sup|good morning|good evening)/)) {
+    const greetings = [
+      "Assalamu Alaikum wa Rahmatullah! 🌙 Welcome to Bab-ul-Fatah! I'm **Salamee**, your personal Islamic bookseller. I have access to **1,900+ authentic books** and I'd love to help you find the perfect one. What are you looking for today?",
+      "Walaikum Assalam! 😊 So glad you stopped by! I'm **Salamee** — think of me as your friendly neighborhood bookseller, but with access to Pakistan's largest Islamic book collection. What can I help you with?",
+      "Assalamu Alaikum! ✨ Welcome! I'm **Salamee** from Bab-ul-Fatah. Whether you're looking for Quran, Hadith, children's books, or something special — I'm here to help. What brings you here today?",
+    ];
+    return { content: greetings[Math.floor(Math.random() * greetings.length)], provider: 'catalog' };
+  }
+
+  // ── THANK YOU / POSITIVE ──
+  if (l.match(/^(thank|thanks|jazak|shukriya|ok|great|perfect|awesome|nice|mashallah)/)) {
+    const responses = [
+      "JazakAllahu Khairan! 🌙 It's my pleasure helping you. If you need anything else — whether it's finding another book, checking stock, or just have a question — I'm always here. Happy reading! 📚",
+      "You're very welcome! 😊 That's what I'm here for. Don't hesitate to ask if you need more recommendations or have any other questions. Enjoy your books!",
+      "May Allah reward you! ✨ If you need anything else, just ask. I love helping people find the right books for their journey.",
+    ];
+    return { content: responses[Math.floor(Math.random() * responses.length)], provider: 'catalog' };
+  }
+
+  // ── BESTSELLERS / POPULAR ──
+  if (l.match(/popular|bestsell|best sell|top|trending|most bought|famous/)) {
+    const results = getBestsellers(6);
+    if (results.length > 0) {
+      let response = "Mashallah, great question! 🔥 Here are our **most popular books** right now — these are flying off the shelves:\n\n";
+      results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+      response += "These are customer favorites for a reason! Would you like to know more about any of them? Or tell me what topic interests you and I'll narrow it down 📚";
+      return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+    }
+  }
+
+  // ── RECOMMENDATIONS ──
+  if (l.match(/recommend|suggest|what should|help me choose|what('s| is) good|what do you think|which one/)) {
+    const results = getBestsellers(5);
+    if (results.length > 0) {
+      let response = "I'd love to help you find the perfect book! 😊 Here are my personal top picks based on what our customers love:\n\n";
+      results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+      response += "To give you an even better recommendation, tell me — what topic are you interested in? Or who is this for (yourself, a child, a gift)? I can narrow it down! 🎯";
+      return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+    }
+  }
+
+  // ── GIFT IDEAS ──
+  if (l.match(/gift|present|birthday|wedding|eid|surprise|for someone/)) {
+    const results = getBestsellers(5);
+    if (results.length > 0) {
+      let response = "Oh, how lovely! 🎁 Finding the perfect Islamic book as a gift is such a beautiful gesture. Here are some ideas that our customers love gifting:\n\n";
+      results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+      response += "For a more personalized suggestion — who is this gift for? (A friend, parent, child, new Muslim?) And what's your budget? I'll find something perfect! ✨";
+      return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+    }
+  }
+
+  // ── NEW ARRIVALS ──
+  if (l.match(/new|recent|latest|just arrived|fresh|newest/)) {
+    const results = getNewArrivals(6);
+    if (results.length > 0) {
+      let response = "Great taste! Here are our **newest additions** to the collection:\n\n";
+      results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+      response += "These just came in! Would you like to know more about any of them? 📚";
+      return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+    }
+  }
+
+  // ── BUDGET / CHEAP ──
+  if (l.match(/cheap|budget|under|affordable|low price|less than/)) {
+    const results = searchCatalog({ inStockOnly: true, maxPrice: 500, limit: 6 });
+    if (results.length > 0) {
+      let response = "Absolutely! We have great books at every price point. Here are some **budget-friendly options** under Rs. 500:\n\n";
+      results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+      response += "All authentic and in stock! Want me to filter by a specific category? 📚";
+      return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+    }
+  }
+
+  // ── CHILDREN / KIDS ──
+  if (l.match(/child|kid|son|daughter|little|young|school|student/)) {
+    const results = searchCatalog({ category: 'Children', inStockOnly: true, limit: 6 });
+    if (results.length > 0) {
+      let response = "Mashallah, building young minds! 👶 Here are our **children's Islamic books** — perfect for the little ones:\n\n";
+      results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+      response += "These are colorful, engaging, and age-appropriate! How old is the child? I can recommend the perfect age group 🎨";
+      return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+    }
+  }
+
+  // ── SHIPPING / PAYMENT ──
+  if (l.match(/shipping|delivery|deliver|cod|cash on|payment|jazzcash|easypaisa|bank transfer|how long|when will|track/)) {
     return {
-      content: "Assalamu Alaikum wa Rahmatullah! 🌙\n\nWelcome to Bab-ul-Fatah! I'm **Salamee**, your personal Islamic bookseller with access to **1,900+ authentic books**.\n\nI can help you:\n- 📚 Find the perfect book for your spiritual journey\n- 💰 Check prices and availability\n- 🎁 Suggest gifts for family and friends\n- 🚚 Answer shipping & payment questions\n- 🤝 Get personalized recommendations\n\nWhat are you looking for today?",
+      content: "Great question! Here's everything about **delivery & payment** 🚚\n\n**💳 Payment Methods:**\n- Cash on Delivery (COD) — most popular!\n- JazzCash & EasyPaisa\n- Bank Transfer\n\n**🚚 Delivery:**\n- **FREE** on orders over Rs. 5,000\n- Major cities: 3-5 business days\n- Remote areas: 5-7 business days\n- International: WhatsApp us for rates\n\n**📦 Returns:** Contact within 7 days for damaged/wrong items\n\n**💬 Bulk Orders:** Special discounts available — WhatsApp **+92 326 5903300**\n\nWould you like to place an order? I can help you find the right books! 📚",
       provider: 'catalog',
     };
   }
 
-  // Detect product queries
+  // ── PRICE CHECK ──
+  if (l.match(/price|how much|cost|rs\.?|rupee/)) {
+    const searchTerms = extractSearchTerms(msg);
+    if (searchTerms.length >= 2) {
+      const results = searchCatalog({ query: searchTerms, limit: 5 });
+      if (results.length > 0) {
+        let response = "Here are the prices for what you're looking for:\n\n";
+        results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+        response += "All prices include the book itself. Shipping is free over Rs. 5,000! Want to know anything else? 💰";
+        return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+      }
+    }
+  }
+
+  // ── PRODUCT SEARCH (catch-all for product-related queries) ──
   const isProductQuery =
-    l.includes('available') || l.includes('stock') || l.includes('in stock') ||
-    l.includes('sold out') || l.includes('have you') || l.includes('do you have') ||
-    l.includes('is there') || l.includes('price') || l.includes('how much') ||
-    l.includes('buy') || l.includes('order') || l.includes('show') || l.includes('what') ||
+    l.includes('available') || l.includes('stock') || l.includes('sold out') ||
+    l.includes('have you') || l.includes('do you have') || l.includes('show me') ||
     l.includes('quran') || l.includes('hadith') || l.includes('tafseer') || l.includes('tafsir') ||
     l.includes('seerah') || l.includes('prophet') || l.includes('sahabah') || l.includes('fiqh') ||
-    l.includes('namaz') || l.includes('salah') || l.includes('children') || l.includes('kids') ||
-    l.includes('goodword') || l.includes('prayer mat') || l.includes('attar') || l.includes('tasbih') ||
-    l.includes('hijab') || l.includes('decor') || l.includes('product') || l.includes('book') ||
-    l.includes('recommend') || l.includes('suggest') || l.includes('looking for') ||
-    l.includes('need') || l.includes('want') || l.includes('popular') || l.includes('bestseller') ||
-    l.includes('new') || l.includes('gift');
+    l.includes('namaz') || l.includes('salah') || l.includes('goodword') || l.includes('darussalam') ||
+    l.includes('prayer mat') || l.includes('attar') || l.includes('tasbih') || l.includes('hijab') ||
+    l.includes('decor') || l.includes('book') || l.includes('looking for') ||
+    l.includes('need') || l.includes('want') || l.includes('buy') || l.includes('order');
 
   if (isProductQuery) {
-    // Check for bestseller/popular queries
-    if (l.includes('popular') || l.includes('bestseller') || l.includes('best selling') || l.includes('top')) {
-      const results = getBestsellers(6);
-      if (results.length > 0) {
-        let response = "Mashallah, great question! Here are our **most popular books** right now:\n\n";
-        results.forEach((item, i) => {
-          const authorStr = item.a ? ` by **${item.a}**` : '';
-          response += `${i + 1}. **${item.t}**${authorStr} — ✅ In Stock — Rs. ${item.p.toLocaleString()}\n`;
-        });
-        response += "\nThese are flying off the shelves! Would you like to know more about any of them? 📚";
-        const mappedProducts = results.map(item => ({
-          title: item.t, price: item.p, stock: item.s, category: item.c,
-          author: item.a, language: item.l, image: item.img,
-          slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-        }));
-        return { content: response, products: mappedProducts, provider: 'catalog' };
-      }
-    }
-
-    // Check for recommendation queries
-    if (l.includes('recommend') || l.includes('suggest') || l.includes('what should') || l.includes('help me choose')) {
-      const results = getBestsellers(5);
-      if (results.length > 0) {
-        let response = "I'd love to help you find the perfect book! Based on what's popular with our customers, here are my top picks:\n\n";
-        results.forEach((item, i) => {
-          const authorStr = item.a ? ` by **${item.a}**` : '';
-          response += `${i + 1}. **${item.t}**${authorStr} — Rs. ${item.p.toLocaleString()}\n`;
-        });
-        response += "\nTell me more about what you're looking for — what topic interests you? Or who is this for? I can give you a more personalized recommendation! 😊";
-        const mappedProducts = results.map(item => ({
-          title: item.t, price: item.p, stock: item.s, category: item.c,
-          author: item.a, language: item.l, image: item.img,
-          slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-        }));
-        return { content: response, products: mappedProducts, provider: 'catalog' };
-      }
-    }
-
-    // General product search
-    const searchTerms = msg
-      .replace(/^(is |do you |are |what |show |tell |i |we |can |have |any |some |the |a |an )\\s*/gi, '')
-      .replace(/is (this|that|it|the book|the product)\\s*/gi, '')
-      .replace(/do you have\\s*/gi, '')
-      .replace(/do you sell\\s*/gi, '')
-      .replace(/are (there|these|they)\\s*/gi, '')
-      .replace(/what (books|products|items) (do you have|are available|are there|do you sell)\\s*/gi, '')
-      .replace(/show me\\s*/gi, '')
-      .replace(/tell me about\\s*/gi, '')
-      .replace(/i('m| am) looking for\\s*/gi, '')
-      .replace(/i want\\s*/gi, '')
-      .replace(/i need\\s*/gi, '')
-      .replace(/recommend(s|ed)?\\s*/gi, '')
-      .replace(/suggest(s|ed)?\\s*/gi, '')
-      .replace(/available\\??/gi, '')
-      .replace(/in stock\\??/gi, '')
-      .replace(/\\?/g, '')
-      .replace(/please/gi, '')
-      .trim();
-
+    const searchTerms = extractSearchTerms(msg);
     if (searchTerms.length >= 2) {
       const products = searchCatalog({ query: searchTerms, limit: 6 });
 
@@ -558,29 +534,30 @@ async function offlineCatalogSearch(msg: string): Promise<{ content: string; pro
 
         if (inStock.length > 0) {
           response += `Mashallah! I found **${products.length} result${products.length > 1 ? 's' : ''}** for you:\n\n`;
-          products.forEach((item, i) => {
-            const status = item.s === 1 ? '✅ In Stock' : '🔴 Sold Out';
-            const authorStr = item.a ? ` by **${item.a}**` : '';
-            const langStr = item.l ? ` [${item.l}]` : '';
-            response += `${i + 1}. **${item.t}**${authorStr}${langStr}\n   ${status} | Rs. ${item.p.toLocaleString()} | ${item.c}\n\n`;
-          });
+          products.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
 
           if (outOfStock.length > 0 && inStock.length > 0) {
             response += `_${outOfStock.length} item${outOfStock.length > 1 ? 's are' : ' is'} currently sold out, but ${inStock.length} ${inStock.length > 1 ? 'are' : 'is'} available!_\n\n`;
           }
 
-          response += "Would you like to know more about any of these? I can also suggest similar books if you'd like! 📚";
+          // Suggest related
+          if (inStock.length > 0) {
+            const related = getRelatedProducts(inStock[0], 2);
+            if (related.length > 0) {
+              response += "💡 **You might also love:**\n";
+              related.forEach((item, i) => {
+                response += `- **${item.t}**${item.a ? ` by ${item.a}` : ''} — Rs. ${item.p.toLocaleString()}\n`;
+              });
+              response += '\n';
+            }
+          }
+
+          response += "Would you like to know more about any of these? Or shall I suggest something else? 📚";
         } else {
           response = `I found some results for "${searchTerms}" but unfortunately they're all sold out right now. 😔\n\nHowever, I can suggest some excellent alternatives! Would you like me to find similar books in the same category? Or you can WhatsApp **+92 326 5903300** to get restock notifications.`;
         }
 
-        const mappedProducts = products.map(item => ({
-          title: item.t, price: item.p, stock: item.s, category: item.c,
-          author: item.a, language: item.l, image: item.img,
-          slug: item.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-        }));
-
-        return { content: response, products: mappedProducts, provider: 'catalog' };
+        return { content: response, products: products.map(mapProduct), provider: 'catalog' };
       }
 
       // Broader search
@@ -588,30 +565,44 @@ async function offlineCatalogSearch(msg: string): Promise<{ content: string; pro
       const broadResults = searchCatalog({ query: broader, limit: 4 });
       if (broadResults.length > 0) {
         let response = `I couldn't find an exact match for "${searchTerms}", but here are some similar items I think you'll love:\n\n`;
-        broadResults.forEach((item, i) => {
-          const status = item.s === 1 ? '✅ In Stock' : '🔴 Sold Out';
-          const authorStr = item.a ? ` by **${item.a}**` : '';
-          response += `${i + 1}. **${item.t}**${authorStr} — ${status} — Rs. ${item.p.toLocaleString()}\n`;
-        });
-        response += "\nWould you like me to search for something more specific? I'm here to help! 😊";
-        return { content: response, provider: 'catalog' };
+        broadResults.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+        response += "Would you like me to search for something more specific? I'm here to help! 😊";
+        return { content: response, products: broadResults.map(mapProduct), provider: 'catalog' };
       }
     }
   }
 
-  // Shipping/payment
-  if (l.includes('shipping') || l.includes('delivery') || l.includes('cod') || l.includes('payment') || l.includes('jazzcash') || l.includes('easypaisa')) {
+  // ── ISLAMIC KNOWLEDGE QUESTIONS ──
+  if (l.match(/who is|what is|tell me about|explain|difference between|which is better/)) {
+    // Try to find related books
+    const searchTerms = extractSearchTerms(msg);
+    if (searchTerms.length >= 2) {
+      const results = searchCatalog({ query: searchTerms, limit: 3 });
+      if (results.length > 0) {
+        let response = `That's a great question! While I can share some knowledge, I also have books that cover this topic in depth:\n\n`;
+        results.forEach((item, i) => { response += formatProduct(item, i) + '\n\n'; });
+        response += "Would you like to learn more about any of these? Reading the right book is the best way to deepen your understanding 📚";
+        return { content: response, products: results.map(mapProduct), provider: 'catalog' };
+      }
+    }
+  }
+
+  // ── HOW MANY / CATALOG SIZE ──
+  if (l.match(/how many|how much|total|catalog|collection|size|range/)) {
+    const stats = getStoreStats();
     return {
-      content: "Great question! Here's everything about **delivery & payment**:\n\n**💳 Payment Methods:**\n- Cash on Delivery (COD) — most popular!\n- JazzCash & EasyPaisa\n- Bank Transfer\n\n**🚚 Delivery:**\n- **FREE** on orders over Rs. 5,000\n- Major cities: 3-5 business days\n- Remote areas: 5-7 business days\n- International: Available via WhatsApp\n\n**📦 Returns:** Contact within 7 days for damaged/wrong items\n\n**💬 Bulk Orders:** Special discounts available — just WhatsApp us at **+92 326 5903300**\n\nWould you like to place an order? I can help you find the right books! 📚",
+      content: `Mashallah, we have a massive collection! 📚\n\n**Bab-ul-Fatah Catalog:**\n- **${stats.totalProducts.toLocaleString()}** total products\n- **${stats.inStock.toLocaleString()}** currently in stock\n- **${stats.categories.length}** categories\n- **${stats.languages.length}** languages (Urdu, English, Arabic, and more)\n- Price range: Rs. ${stats.priceRange.min.toLocaleString()} — Rs. ${stats.priceRange.max.toLocaleString()}\n\nWhat would you like to explore? I can help you find the perfect book! 😊`,
       provider: 'catalog',
     };
   }
 
-  // Default response
-  return {
-    content: "I have **live access to 1,900+ products** in our catalog! Here are some things I can help with:\n\n📚 **Find a book** — \"Is Sahih Bukhari in stock?\"\n💡 **Get recommendations** — \"What do you recommend for a new Muslim?\"\n👶 **Children's books** — \"Show me Islamic books for kids\"\n💰 **Check prices** — \"How much is the Tajweed Quran?\"\n🚚 **Shipping info** — \"What are your delivery options?\"\n🔥 **Bestsellers** — \"What are your most popular books?\"\n\nOr just tell me what you're looking for — I'll find the perfect book for you! 📚✨\n\n**WhatsApp:** +92 326 5903300",
-    provider: 'catalog',
-  };
+  // ── DEFAULT RESPONSE ──
+  const defaults = [
+    "I'd love to help you find the perfect book! 📚 I have access to **1,900+ products**. Try asking me:\n- \"Is Sahih Bukhari in stock?\"\n- \"What do you recommend for a new Muslim?\"\n- \"Show me children's books\"\n- \"What are your bestsellers?\"\n- \"How much is the Tajweed Quran?\"\n\nOr just tell me what you're looking for!",
+    "I'm here to help! 😊 I can search our entire catalog of **1,900+ Islamic books**. Just ask me about:\n- Any specific book or author\n- Recommendations for yourself or as gifts\n- Children's books, Quran, Hadith, Seerah\n- Prices and availability\n- Shipping and payment options\n\nWhat would you like to explore? 🌙",
+    "Welcome! 🌙 I'm **Salamee**, your personal bookseller. I can help you find the perfect Islamic book — just tell me what you're interested in, or try:\n- 🔍 \"Show me Quran books\"\n- 💡 \"Recommend something for me\"\n- 🔥 \"What are your bestsellers?\"\n- 🎁 \"Gift ideas for Eid\"\n\nWhat sounds good? 📚",
+  ];
+  return { content: defaults[Math.floor(Math.random() * defaults.length)], provider: 'catalog' };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -643,7 +634,6 @@ export async function POST(req: Request) {
         },
         stopWhen: stepCountIs(3),
       });
-
       const extractedProducts = extractProducts(toolResults);
       return Response.json({ content: text, provider: 'groq', products: extractedProducts.length > 0 ? extractedProducts : undefined });
     } catch (groqError) {
@@ -671,7 +661,6 @@ export async function POST(req: Request) {
         },
         stopWhen: stepCountIs(3),
       });
-
       const extractedProducts = extractProducts(toolResults);
       return Response.json({ content: text, provider: 'gemini', products: extractedProducts.length > 0 ? extractedProducts : undefined });
     } catch (geminiError) {
@@ -680,7 +669,7 @@ export async function POST(req: Request) {
   }
 
   // ── STRATEGY 3: Direct catalog search (Fallback) ──
-  console.warn('[SALAMEE] Using direct catalog search fallback.');
+  console.warn('[SALAMEE] No API keys found — using direct catalog search fallback.');
   try {
     const lastUserMsg = messages.filter((m: { role: string }) => m.role === 'user').pop()?.content || '';
     const fallbackResult = await offlineCatalogSearch(lastUserMsg);
@@ -701,11 +690,8 @@ function extractProducts(toolResults: any): any[] {
   for (const step of toolResults) {
     for (const result of step.result) {
       if (result.type === 'tool-result') {
-        if (Array.isArray(result.result)) {
-          products.push(...result.result);
-        } else if (result.result?.products) {
-          products.push(...result.result.products);
-        }
+        if (Array.isArray(result.result)) products.push(...result.result);
+        else if (result.result?.products) products.push(...result.result.products);
       }
     }
   }
